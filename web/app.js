@@ -575,7 +575,8 @@ function fitIfNeeded() {
     zoomFit();
   }
 }
-// So weit herauszoomen, dass alle Gruppenstämme ganz zu sehen sind (höchstens 100 %)
+// So weit herauszoomen, dass alle Gruppenstämme in der BREITE ganz zu sehen sind (höchstens
+// 100 %); nach unten wird gescrollt
 function zoomFit() {
   let a = vArea(),
     f = $("forest"),
@@ -583,14 +584,12 @@ function zoomFit() {
   if (!a.clientWidth) return;
   f.style.zoom = 1;
   let w = f.scrollWidth,
-    h = f.scrollHeight,
-    aw = a.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
-    ah = a.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    aw = a.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   ZOOM = 1;
-  setZoom(Math.min(1, w ? aw / w : 1, h ? ah / h : 1));
+  setZoom(Math.min(1, w ? aw / w : 1));
   // Schrift wird beim Verkleinern nicht exakt mitskaliert: so lange nachregeln, bis alles passt
   for (let i = 0; i < 5; i++) {
-    let r = Math.min(a.clientWidth / a.scrollWidth, a.clientHeight / a.scrollHeight);
+    let r = a.clientWidth / a.scrollWidth;
     if (r >= 1) break;
     setZoom(ZOOM * r * 0.98);
   }
@@ -809,6 +808,7 @@ $("print").onclick = () => print();
 ["search", "type", "visibility", "status", "multiF"].forEach((x) =>
   $(x).addEventListener(x === "search" ? "input" : "change", () => {
     BACK = [];
+    NEEDFIT = true; // neues Ergebnis: Zoom wieder auf die Breite anpassen
     render();
   }),
 );
@@ -889,6 +889,7 @@ document.addEventListener("click", (e) => {
   if (c) {
     BACK = [];
     $(c.dataset.clear).value = "";
+    NEEDFIT = true;
     render();
     return;
   }
@@ -897,8 +898,9 @@ document.addEventListener("click", (e) => {
     $("search").value = "";
     $("type").value = "";
     $("visibility").value = "";
-    $("status").value = activeStatus(); // Standard: nur aktive Gruppen
+    $("status").value = ""; // wirklich alle Gruppen (beim Start gilt weiter „aktiv“)
     $("multiF").value = "";
+    NEEDFIT = true;
     render();
     return;
   }
