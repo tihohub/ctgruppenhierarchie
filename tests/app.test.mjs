@@ -350,6 +350,21 @@ test("Ein/Aus-Filter Mehrfachzuordnung und Zusatzinfos ausblenden", async () => 
   assert.equal(await page.locator('#forest .stem-title[data-gid="1"] .vmeta.info').isVisible(), false);
 });
 
+test("Anordnung: Statistik oben, dann Filter, dann Reiter mit Werkzeugen direkt über den Gruppenstämmen", async () => {
+  const page = await openApp();
+  await connected(page);
+  assert.equal(await text(page, "#app > .card:first-child .card-title"), "Statistik");
+  const reihenfolge = await page.evaluate(() =>
+    [...document.querySelectorAll("#app > *")].map((e) => e.id || e.className.split(" ").pop()),
+  );
+  assert.ok(reihenfolge.indexOf("filters-card") < reihenfolge.indexOf("viewbar"));
+  assert.ok(reihenfolge.indexOf("viewbar") < reihenfolge.indexOf("visPane"));
+  assert.equal(await page.locator(".viewbar .tools #expand").count(), 1, "Werkzeuge bei den Gruppenstämmen");
+  // „Zusatzinfos anzeigen“ sitzt bei den Gruppenstämmen, nicht im Filter
+  assert.equal(await page.locator("#filterBody #showMeta").count(), 0);
+  assert.equal(await page.locator("#visPane .visual-tools #showMeta").count(), 1);
+});
+
 test("Visualisierung ist aufgeklappt und zeigt alleinstehende Gruppen", async () => {
   const page = await openApp();
   await connected(page);
