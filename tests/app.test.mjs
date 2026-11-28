@@ -300,7 +300,8 @@ test("Zoom: Start auf ganze Breite, Knöpfe, Strg+Mausrad, Ziehen, zwei Finger, 
   });
   assert.ok((await zoom()) > start * 1.5, "zwei Finger zoomen hinein");
   // Filter ändern → Zoom wird für das neue Ergebnis wieder auf die Breite eingepasst
-  await page.selectOption("#multiF", "multi");
+  await openFilters(page);
+  await page.check("#multiF");
   assert.ok((await zoom()) <= 1);
   assert.equal((await masse()).breitePasst, true);
   assert.notEqual(await zoom(), 2, "nicht mehr hineingezoomt");
