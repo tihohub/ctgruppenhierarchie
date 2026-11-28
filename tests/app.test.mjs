@@ -224,6 +224,10 @@ test("Startansicht: Visualisierung horizontal, Reiter links, Status „aktiv“"
   // „Alle Gruppenstatus“ zeigt auch die beendete Gruppe; Zurücksetzen stellt „aktiv“ wieder her
   await page.selectOption("#status", "");
   assert.equal(await page.locator('#soloForest [data-gid="8"]').count(), 1);
+  // „Alle Filter zurücksetzen“ zeigt wirklich alle Gruppen, auch nicht aktive
+  await page.selectOption("#status", { label: "aktiv (47)" });
+  await page.click("#reset");
+  assert.match(await text(page, "#stats"), /^48 \/ 48 Gruppen/);
 });
 
 test("Zoom: Start auf ganze Breite, Knöpfe, Strg+Mausrad, Ziehen, zwei Finger, Filter passt neu ein", async () => {
