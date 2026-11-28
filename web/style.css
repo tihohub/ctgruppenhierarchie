@@ -93,6 +93,33 @@ button {
   grid-template-columns: 2fr repeat(3, 1fr);
   gap: 9px;
 }
+/* Reiter und Werkzeuge (Alle maximieren, Drucken …) direkt über den Gruppenstämmen */
+.viewbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.viewbar .tabs {
+  margin: 0;
+}
+.card-title {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+.meta-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  margin: 0 0 0 12px;
+}
+.meta-switch input {
+  width: auto;
+  margin: 0;
+}
 /* Filterbereich: zuklappbar, Ein/Aus-Schalter */
 .filter-toggle {
   background: none;
