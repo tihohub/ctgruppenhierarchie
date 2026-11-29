@@ -95,7 +95,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Webseite bauen
@@ -103,5 +103,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/webseite
+      # GitHub meldet das gerade hochgeladene Paket erst nach einem Moment als vorhanden;
+      # ohne Wartezeit schlägt das Veröffentlichen sonst mit „No artifacts named github-pages“ fehl
+      - name: Kurz warten
+        run: sleep 20
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Zweiter Versuch nach weiterer Wartezeit
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4

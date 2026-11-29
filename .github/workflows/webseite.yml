@@ -1,0 +1,51 @@
+# Veröffentlicht die Webseite (GitHub Pages) für eine bereits veröffentlichte Version neu –
+# z. B. wenn dieser Schritt im Release-Ablauf gescheitert ist. Start: Actions → „Webseite
+# veröffentlichen“ → Run workflow → Versionsnummer (z. B. v1.1). Gebaut wird aus dem Tag dieser
+# Version; nur Versionen 1.x aus dem Stand von main (wie beim Release).
+name: Webseite veröffentlichen
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versionsnummer, z. B. v1.1 (der Release muss schon existieren)"
+        required: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  webseite:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Stand der Version auschecken und prüfen
+        run: |
+          git checkout "refs/tags/${VERSION}"
+          python3 tools/release_check.py "${VERSION}" "$(git rev-parse HEAD)"
+      - name: Webseite bauen
+        run: python3 tools/build_web.py "${VERSION}"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/webseite
+      - name: Kurz warten
+        run: sleep 20
+      - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Zweiter Versuch nach weiterer Wartezeit
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
