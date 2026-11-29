@@ -79,6 +79,13 @@ verständlich erklären. Sprache in Oberfläche, Doku und Kommunikation: Deutsch
 - Wird der Schlüssel ersetzt, können bestehende Installationen nicht mehr automatisch
   aktualisieren (neue Version einmal von Hand installieren).
 
+## Gemeinsames CT-Wissen
+- Allgemeines Wissen über CT (Extensions, API, Tests, Projektregeln) liegt im privaten Repo
+  `tihohub/ct-skills` als Claude-Plugin `ct`; eingebunden über `.claude/settings.json`.
+- Neue, projektübergreifend nützliche Erkenntnisse über CT dort ergänzen (mit Herkunft und
+  Datum bei beobachtetem Verhalten), nach Go des Inhabers als Pull Request in `ct-skills`.
+  Projektspezifisches bleibt hier.
+
 ## Bezeichnungen
 - Produktname immer „CT“, nie „ChurchTools“ (auch nicht in Dateinamen).
   Ausnahme: der Firmenname „ChurchTools Innovations GmbH“ im Unabhängigkeitshinweis.
