@@ -106,6 +106,8 @@ verständlich erklären. Sprache in Oberfläche, Doku und Kommunikation: Deutsch
 - `.github/workflows/` – GitHub Actions: `tests.yml` (bei jedem Pull Request),
   `release.yml` (per „Run workflow“ mit Versionsnummer oder bei Tag `v*`: Tests, Pakete
   bauen, Tag und Release anlegen)
+- `.github/workflows/webseite.yml` – „Webseite veröffentlichen“ per Knopf: veröffentlicht die
+  Webseite für eine bestehende Version neu (z. B. wenn dieser Schritt im Release scheiterte)
 - `tools/release_check.py` – Sicherung im Release-Ablauf: nur Versionen `v1.x` aus dem Stand
   von `main` werden veröffentlicht (2.0 noch nicht)
 - `tools/build_python.py` – baut das Python-Paket (eine Datei mit eingebetteter Oberfläche)
