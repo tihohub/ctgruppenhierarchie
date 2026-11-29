@@ -218,7 +218,7 @@ npm test
 
 Auf GitHub laufen die Tests bei jedem Pull Request automatisch.
 
-**Neue Version veröffentlichen:** Auf GitHub unter *Actions → Release → Run workflow* die neue Versionsnummer eingeben (z. B. `v1.1`) und starten. GitHub führt dann die Tests aus, baut alle Pakete (Extension, Webseite, Desktop-App, Python-Version) und legt Tag und Release an. Für die Desktop-App muss das Repo-Secret `TAURI_SIGNING_PRIVATE_KEY` (Update-Schlüssel) hinterlegt sein. Alternativ einen Tag `v…` setzen.
+**Neue Version veröffentlichen:** Auf GitHub unter *Actions → Release → Run workflow* die neue Versionsnummer eingeben (z. B. `v1.1`) und starten. GitHub führt dann die Tests aus, baut alle Pakete (Extension, Webseite, Desktop-App, Python-Version) und legt Tag und Release an. Für die Desktop-App muss das Repo-Secret `TAURI_SIGNING_PRIVATE_KEY` (Update-Schlüssel) hinterlegt sein. Alternativ einen Tag `v…` setzen. Ist nur das Veröffentlichen der Webseite gescheitert, lässt es sich unter *Actions → Webseite veröffentlichen → Run workflow* mit der Versionsnummer nachholen.
 
 **Versionsnummern:** `v1.0`, `v1.1`, … (eine Nachkommastelle). Die erste Zahl ist die Generation: 1 = nur lesend, 2 = schreibend (in Entwicklung im Branch `v2`, noch nicht veröffentlicht). Die zweite Zahl zählt jeden Release dieser Generation. Bis v28 wurde einfach hochgezählt; v1.0 entspricht inhaltlich v28. Wer die Desktop-App in v28 oder älter installiert hat, installiert v1.0 einmal von Hand, danach funktionieren automatische Updates wieder.
 
