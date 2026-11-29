@@ -129,14 +129,18 @@ Die Anwendung sieht genau das, was der Benutzer in CT sehen darf. Empfehlung: ei
 
 ## Funktionen
 
+**Aufbau der Seite:** oben die **Statistik**, darunter der **Filter**, dann eine Zeile mit den Reitern (Visualisierung, Übersicht, Mehrfachzuordnungen) und den Werkzeugen (Alle maximieren, Alle minimieren, Drucken), darunter die Gruppenstämme.
+
+**Visualisierung** (Startansicht)
+- Gruppenstämme als Karten, wahlweise horizontal (Stämme nebeneinander, Standard) oder vertikal (Stämme untereinander). Nach dem Verbinden ist alles aufgeklappt.
+- Zoomen: Knöpfe −/＋ (mit Prozentanzeige), Strg + Mausrad oder zwei Finger. **„⤢ Ganzer Stamm“** passt die Breite ein – auch automatisch nach dem Laden und nach jeder Filteränderung; nach unten wird gescrollt. Ziehen mit gedrückter Maustaste verschiebt die Ansicht.
+- **„Zusatzinfos anzeigen“** blendet Gruppentyp, Status und Sichtbarkeit an allen Gruppen ein oder aus (gilt in allen Ansichten, wird gemerkt).
+- Alleinstehende Gruppen in einem eigenen Bereich im gleichen Kartenstil.
+
 **Übersicht**
 - Aufklappbarer Baum aller Gruppenstämme mit Gruppentyp, Status und Sichtbarkeit.
 - Eigener Bereich für alleinstehende Gruppen (ohne Ober- und Untergruppen).
 - Klick auf einen Gruppennamen öffnet die Gruppe in CT.
-
-**Visualisierung**
-- Gruppenstämme als Karten, wahlweise horizontal (Stämme nebeneinander) oder vertikal (Stämme untereinander). Nach dem Verbinden ist alles aufgeklappt.
-- Alleinstehende Gruppen in einem eigenen Bereich im gleichen Kartenstil.
 
 **Mehrfachzuordnungen**
 - Gruppen mit mehreren Obergruppen sind in Übersicht und Visualisierung mit „🔗 auch unter: …“ gekennzeichnet.
@@ -147,8 +151,10 @@ Die Anwendung sieht genau das, was der Benutzer in CT sehen darf. Empfehlung: ei
 - Nicht sichtbare Obergruppen (🔒) zählen bei der Mehrfachzuordnung mit.
 
 **Suche, Filter, Statistik**
+- Der Filterbereich lässt sich über **„▸ Filter“** auf- und zuklappen (beim ersten Start zugeklappt, danach wird der Zustand gemerkt). Zugeklappt zeigt die Zeile, welche Filter gerade wirken, z. B. „(1 aktiv: Status: aktiv)“.
 - Volltextsuche über Name, Beschreibung, Typ, Status, Sichtbarkeit, Homepage, Kategorie, Campus und Treffzeit, mit Hervorhebung der Treffer.
-- Filter nach Gruppentyp, Sichtbarkeit, Gruppenstatus und Mehrfachzuordnung, jeweils mit Anzahl.
+- Auswahl nach Gruppentyp, Sichtbarkeit und Gruppenstatus, jeweils mit Anzahl; Hakenkästchen „Nur Gruppen mit Mehrfachzuordnung“.
+- Beim Start steht der Gruppenstatus auf **„aktiv“**. „Alle Filter zurücksetzen“ zeigt wieder alle Gruppen.
 - Obergruppen eines Treffers werden ausgegraut als Kontext eingeblendet.
 - Statistik: Anzahl Gruppen, hierarchische und alleinstehende Gruppen, Gruppenstämme, Gruppen mit mehreren Obergruppen, Beziehungen. Alle Zahlen beziehen sich auf die aktuelle Suche und die Filter; ausgegraut eingeblendete Obergruppen zählen nicht mit.
 - Jede Gruppe wird nur einmal gezählt, auch wenn sie unter mehreren Obergruppen erscheint.
@@ -166,7 +172,7 @@ Die Anwendung sieht genau das, was der Benutzer in CT sehen darf. Empfehlung: ei
 - **CT-Extension:** Läuft innerhalb von CT mit der bestehenden Anmeldung; es wird kein Login-Token eingegeben und keine Verbindung zu anderen Servern aufgebaut. Abmeldung und Sitzungsdauer regelt CT.
 - **Nur lesend:** An CT werden ausschließlich Leseabfragen gesendet.
 - Der **Login-Token wird nicht gespeichert.** Er existiert nur während der laufenden Sitzung.
-- Im Browser gespeichert werden nur Oberflächeneinstellungen: CT-Adresse, Suche, Filter, aufgeklappte Gruppen und Darstellungsart.
+- Im Browser gespeichert werden nur Oberflächeneinstellungen: CT-Adresse, Suche, Filter, aufgeklappte Gruppen, Darstellung und ob der Filterbereich offen ist. Sie bleiben auf dem Gerät.
 - **„Trennen“** löscht alle geladenen Daten, den Token, Suche, Filter und aufgeklappte Gruppen. Eine neue Verbindung löscht zuerst alle Daten der vorherigen. Auf gemeinsam genutzten Rechnern nach dem Trennen zusätzlich den Browser-Tab schließen.
 - **Sitzungs-Timeout** (nicht in der CT-Extension): Nach 58 Minuten ohne Benutzung (Maus, Tastatur, Scrollen) erscheint eine Warnung mit dem Knopf „Weiterarbeiten“. Nach 60 Minuten werden geladene Daten und Token automatisch gelöscht, wie bei „Trennen“.
 - **Python-Version:** Der lokale Server ist nur vom eigenen Rechner aus erreichbar (`127.0.0.1`) und nimmt nur Anfragen der eigenen Seite an.
