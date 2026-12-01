@@ -31,10 +31,14 @@ jobs:
           fetch-depth: 0
       - name: Stand der Version auschecken und prüfen
         run: |
+          # Click-Dummy immer in der aktuellen Fassung aus main mitnehmen
+          cp docs/clickdummy.html "${RUNNER_TEMP}/clickdummy.html"
           git checkout "refs/tags/${VERSION}"
           python3 tools/release_check.py "${VERSION}" "$(git rev-parse HEAD)"
       - name: Webseite bauen
-        run: python3 tools/build_web.py "${VERSION}"
+        run: |
+          python3 tools/build_web.py "${VERSION}"
+          cp "${RUNNER_TEMP}/clickdummy.html" dist/webseite/clickdummy.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/webseite
