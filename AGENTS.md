@@ -124,9 +124,12 @@ Ausnahme vom Grundsatz „nur lesend“, gilt nur für Version 2.0 im Branch `v2
   Leseanfragen an CT weiter (Endpunkt `/ct`, nur GET), beendet sich automatisch, wenn
   kein Tab mehr offen ist
 - `start_windows.bat` – Startdatei für Windows
+- `docs/clickdummy.html` – Click-Dummy (Stand 1.1) mit fest eingebauten Beispieldaten, eine einzelne
+  Datei ohne Verbindung zu CT. Wird beim Veröffentlichen der Webseite als `/clickdummy.html`
+  mitgeliefert und im README oben verlinkt. Bei Änderungen der Oberfläche ggf. nachziehen.
 - `tests/` – automatische Tests: `fake_ct.py` (Schein-CT-Server mit Testdaten) und
   `app.test.mjs` (Browser-Tests), `ct-daten.test.mjs` (Datenaufbereitung),
-  `webseite.test.mjs` (Webseiten-Variante ohne lokalen Server), `extension.test.mjs` (CT-Extension), `release.test.mjs` (Dateinamen und Update-Datei der Release-Pakete), `schreiben.test.mjs` (nur `v2`: Obergruppen ändern, Stand-Prüfung, Rechte). Ausführen mit `npm install` und `npm test`.
+  `webseite.test.mjs` (Webseiten-Variante ohne lokalen Server), `extension.test.mjs` (CT-Extension), `release.test.mjs` (Dateinamen und Update-Datei der Release-Pakete), `clickdummy.test.mjs` (Click-Dummy ohne Verbindung nach außen), `schreiben.test.mjs` (nur `v2`: Obergruppen ändern, Stand-Prüfung, Rechte). Ausführen mit `npm install` und `npm test`.
 - `.github/workflows/` – GitHub Actions: `tests.yml` (bei jedem Pull Request),
   `release.yml` (per „Run workflow“ mit Versionsnummer oder bei Tag `v*`: Tests, Pakete
   bauen, Tag und Release anlegen)
