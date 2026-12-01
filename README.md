@@ -6,6 +6,9 @@ Die Anwendung **liest nur** und verändert keine Daten in CT.
 
 > Unabhängiges Community-Tool. Keine offizielle Anwendung von ChurchTools Innovations GmbH.
 
+**Ausprobieren ohne CT – Click-Dummy:** https://tihohub.github.io/ctgruppenhierarchie/clickdummy.html
+Eine Vorführversion mit Beispieldaten einer erfundenen Gemeinde: Statistik, Filter, Visualisierung, Übersicht und Mehrfachzuordnungen lassen sich frei ausprobieren, ohne CT-Zugang und ohne Login-Token. Es wird nichts gesendet oder gespeichert. Die Datei liegt im Repo unter [`docs/clickdummy.html`](docs/clickdummy.html) und funktioniert auch heruntergeladen per Doppelklick im Browser.
+
 Projekt: https://github.com/tihohub/ctgruppenhierarchie
 
 ---
@@ -200,6 +203,7 @@ Details: `PRIVACY.txt`
 - `desktop/`: die Desktop-App (Tauri); `desktop/THIRD_PARTY_RUST_LICENSES.txt`: Lizenztexte der eingebauten Bibliotheken
 - `tools/`: Bauskripte für Python-Paket, Webseite, CT-Extension und die Update-Datei der Desktop-App (beim Release automatisch)
 - `tests/`: automatische Tests mit einem Schein-CT-Server
+- `docs/clickdummy.html`: Click-Dummy mit Beispieldaten zum Ausprobieren ohne CT (auch auf der Webseite unter `/clickdummy.html`)
 - `AGENTS.md`, `CLAUDE.md`: Arbeitsregeln für KI-Agenten
 - `LICENSE.txt`: Lizenz
 - `PRIVACY.txt`: Datenschutzhinweis

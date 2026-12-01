@@ -15,6 +15,8 @@
 
 **Python-Version:** ZIP entpacken, dann unter Windows Doppelklick auf `start_windows.bat`, unter macOS/Linux im Terminal `python3 ct_gruppenhierarchie.py`.
 
+Ausprobieren ohne CT: Click-Dummy mit Beispieldaten unter https://tihohub.github.io/ctgruppenhierarchie/clickdummy.html
+
 Ausführliche Anleitung: siehe `README.md` im Paket.
 
 Die App greift nur lesend auf CT zu, speichert keine Login-Tokens und sendet keine Daten an Dritte.

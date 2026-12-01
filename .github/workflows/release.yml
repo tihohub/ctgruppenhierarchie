@@ -99,7 +99,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Webseite bauen
-        run: python3 tools/build_web.py "${VERSION}"
+        run: |
+          python3 tools/build_web.py "${VERSION}"
+          # Click-Dummy (Beispieldaten, ohne CT) unter …/clickdummy.html mitveröffentlichen
+          cp docs/clickdummy.html dist/webseite/clickdummy.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/webseite
