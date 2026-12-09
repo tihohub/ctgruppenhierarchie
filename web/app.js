@@ -1068,10 +1068,101 @@ function idleCheck() {
 }
 setInterval(idleCheck, 5000);
 
-// ---- Design: Hell, Dunkel oder Automatisch (wie das Betriebssystem) ----
+// ---- Saison-Design: Advent (Kranz) und Winter (Rodelhang), sonst Hell ----
+// Rein nach dem Datum dieses Rechners. Advent: 1. Advent bis 24.12.; Winter: 25.12. bis Ende
+// Februar; im restlichen Jahr gilt vorerst das helle Design.
+function seasonOf(d = new Date()) {
+  const y = d.getFullYear(),
+    m = d.getMonth(),
+    day = new Date(y, m, d.getDate());
+  if (m <= 1 || (m === 11 && d.getDate() >= 25)) return { season: "winter" };
+  // 4. Advent: letzter Sonntag vor dem 25.12.; die drei davor im Wochenabstand
+  const xmas = new Date(y, 11, 25),
+    fourth = new Date(y, 11, 25 - (xmas.getDay() || 7));
+  let lit = 0;
+  for (let k = 3; k >= 0; k--) if (day >= new Date(y, 11, fourth.getDate() - 7 * k)) lit++;
+  return lit ? { season: "advent", lit } : null;
+}
+const SVG_NS = "http://www.w3.org/2000/svg";
+// Kinder auf dem Schlitten (eigene Zeichnung)
+const SLED = `<g class="sled">
+<path d="M44 24q-10 2-18-2q4 5-2 9" stroke="#f2c14e" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M36 44q0-18 12-20q12 2 12 20z" fill="#c0392b"/><rect x="40" y="27" width="16" height="4" rx="2" fill="#f2c14e"/>
+<circle cx="48" cy="18" r="8" fill="#f3d2b3"/><path d="M39.5 17a8.5 8.5 0 0 1 17 0z" fill="#2f6fb3"/>
+<rect x="39" y="15" width="18" height="3.5" rx="1.7" fill="#e8eef7"/><circle cx="48" cy="7.5" r="3" fill="#fff"/>
+<circle cx="51" cy="19" r="1" fill="#3a2a20"/><path d="M50 22.5q1.6 1.2 3 0" stroke="#3a2a20" fill="none"/>
+<path d="M54 33q10 2 16 6" stroke="#a5301f" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M62 44q0-14 10-15q10 1 10 15z" fill="#2e8b57"/><circle cx="72" cy="24" r="6.5" fill="#f3d2b3"/>
+<path d="M65 23.5a7 7 0 0 1 14 0z" fill="#d94b4b"/><rect x="64.5" y="21.5" width="15" height="3" rx="1.5" fill="#fff"/>
+<path d="M79 21l6-5" stroke="#d94b4b" stroke-width="3" stroke-linecap="round"/><circle cx="86" cy="15" r="2.4" fill="#fff"/>
+<circle cx="75" cy="25" r=".9" fill="#3a2a20"/><path d="M74 28q1.5 1 2.8 0" stroke="#3a2a20" fill="none"/>
+<path d="M80 38q12-4 18 6" stroke="#7a4a1e" stroke-width="1.5" fill="none"/><circle cx="80" cy="37.5" r="2.6" fill="#f2c14e"/>
+<rect x="28" y="43" width="70" height="5" rx="2" fill="#b5793d"/><rect x="28" y="43" width="70" height="1.6" rx="1" fill="#d9a066"/>
+<path d="M36 48v7M56 48v7M76 48v7M92 48v6" stroke="#8a5a2b" stroke-width="3"/>
+<path d="M24 56h76q10 0 10-9q0-5-5-5" stroke="#5b3a1a" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>`;
+const HILL = "M0 22C200 0 360 8 520 26S900 58 1280 40";
+function seasonDeco(s) {
+  document.querySelectorAll(".season-deco").forEach((e) => e.remove());
+  if (!s) return;
+  const root = document.getElementById("ctgh") || document.body,
+    header = document.querySelector("header"),
+    calm = matchMedia("(prefers-reduced-motion: reduce)").matches,
+    el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls });
+  // Sterne in der Kopfzeile
+  const stars = el("div", "season-deco season-stars");
+  for (let i = 0; i < 30; i++) {
+    const st = el("i", "");
+    st.style.left = Math.random() * 100 + "%";
+    st.style.top = Math.random() * 90 + "%";
+    st.style.animationDelay = -Math.random() * 3 + "s";
+    stars.append(st);
+  }
+  header.prepend(stars);
+  if (s.season === "advent") {
+    const w = el("div", "season-deco season-wreath"),
+      c = el("div", "candles");
+    w.title = s.lit + ". Advent";
+    w.append(Object.assign(el("span", ""), { textContent: s.lit + ". Advent" }), c);
+    for (let i = 0; i < 4; i++) c.append(el("i", i < s.lit ? "lit" : ""));
+    header.querySelector(".row").prepend(w);
+  } else {
+    // Rodelhang mit Tannen; die Kinder fahren alle 14 Sekunden den Hang hinunter
+    const land = el("div", "season-deco season-land"),
+      trees = [90, 130, 160, 1040, 1080, 1200]
+        .map((x, i) => {
+          const k = [1, 0.8, 0.65, 0.75, 1, 0.85][i];
+          return `<g transform="translate(${x} ${30 - (i < 3 ? 14 : -4)}) scale(${k})"><path d="M0 0L-13 34H13Z" fill="#2f6b4f"/><path d="M0 0L-7 12H7Z" fill="#fff" opacity=".9"/></g>`;
+        })
+        .join("");
+    land.innerHTML = `<svg viewBox="0 0 1280 60" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Kinder rodeln einen verschneiten Hang hinunter">
+<path d="${HILL}V60H0z" fill="#e9f0fb"/><path d="M0 40C300 30 600 52 900 44S1200 36 1280 48V60H0z" fill="#d5e2f5"/>${trees}
+<g><g transform="translate(-40 -36) scale(.62)">${SLED}</g><animateMotion dur="14s" repeatCount="indefinite" rotate="auto" path="${HILL}" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".5 0 1 1" begin="-8.5s"/></g></svg>`;
+    header.after(land);
+    if (calm) land.querySelector("svg").pauseAnimations();
+  }
+  // Schneefall
+  const snow = el("div", "season-deco season-snow");
+  for (let i = 0; i < 60; i++) {
+    const f = el("i", ""),
+      z = 2 + Math.random() * 4,
+      d = 7 + Math.random() * 9;
+    Object.assign(f.style, {
+      left: Math.random() * 100 + "%",
+      width: z + "px",
+      height: z + "px",
+      opacity: 0.5 + Math.random() * 0.5,
+      animationDuration: d + "s",
+      animationDelay: -Math.random() * d + "s",
+    });
+    snow.append(f);
+  }
+  root.append(snow);
+}
+
+// ---- Design: Hell, Dunkel, Automatisch (wie das Betriebssystem) oder Saison ----
 // Die Wahl wird nur im Browser gespeichert. In der CT-Extension gilt sie nur für den
 // App-Bereich (#ctgh), CT selbst bleibt unverändert. Gedruckt wird immer hell.
-const DESIGNS = ["light", "dark", "auto"],
+const DESIGNS = ["light", "dark", "auto", "season"],
   darkMQ = matchMedia("(prefers-color-scheme: dark)");
 let designMem = "light";
 function designChoice() {
@@ -1083,12 +1174,21 @@ function designChoice() {
   }
   return designMem;
 }
+let decoKey = "";
 function applyDesign(printing) {
   const d = designChoice(),
-    dark = !printing && (d === "dark" || (d === "auto" && darkMQ.matches));
-  (document.getElementById("ctgh") || document.documentElement).dataset.theme = dark
-    ? "dark"
-    : "light";
+    dark = !printing && (d === "dark" || (d === "auto" && darkMQ.matches)),
+    s = !printing && d === "season" ? seasonOf() : null,
+    root = document.getElementById("ctgh") || document.documentElement;
+  root.dataset.theme = s ? "season" : dark ? "dark" : "light";
+  if (s) root.dataset.season = s.season;
+  else delete root.dataset.season;
+  // Deko nur neu aufbauen, wenn sich Saison oder Kerzenzahl ändert (nicht beim Drucken)
+  const key = s ? s.season + (s.lit || "") : "";
+  if (!printing && key !== decoKey) {
+    decoKey = key;
+    seasonDeco(s);
+  }
   $("design").value = d;
 }
 $("design").onchange = () => {
@@ -1103,6 +1203,7 @@ $("design").onchange = () => {
 darkMQ.addEventListener("change", () => applyDesign());
 addEventListener("beforeprint", () => applyDesign(true));
 addEventListener("afterprint", () => applyDesign());
+setInterval(() => applyDesign(), 3600e3); // Saison und Adventskerzen wechseln mit dem Datum
 applyDesign();
 
 // ---- CT-Extension: sofort mit der Anmeldung des Nutzers in CT laden ----

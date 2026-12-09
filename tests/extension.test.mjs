@@ -137,6 +137,32 @@ test("Extension: dunkles Design färbt nur den App-Bereich, CT bleibt unverände
   assert.deepEqual(errors, []);
 });
 
+test("Extension: Saison-Deko bleibt im App-Bereich", async () => {
+  const { page, errors } = await openExtension();
+  await page.clock.install({ time: new Date("2026-12-09T10:00:00") });
+  await page.clock.resume();
+  await page.reload();
+  await page.locator("#ctgh-app:not(.hidden)").waitFor();
+  await page.click("#settingsBtn");
+  await page.selectOption("#design", "season");
+  const r = await page.evaluate(() => {
+    const snow = document.querySelector(".season-snow");
+    return {
+      theme: document.getElementById("ctgh").dataset.theme,
+      inApp: !!snow && document.getElementById("ctgh").contains(snow),
+      pos: getComputedStyle(snow).position,
+      wreath: !!document.querySelector("#ctgh header .season-wreath"),
+      body: getComputedStyle(document.body).backgroundColor,
+    };
+  });
+  assert.equal(r.theme, "season");
+  assert.ok(r.inApp, "Schnee liegt im App-Bereich");
+  assert.equal(r.pos, "absolute", "Schnee nur über dem App-Bereich, nicht über CT");
+  assert.ok(r.wreath);
+  assert.equal(r.body, "rgba(0, 0, 0, 0)", "CT-Seitenhintergrund unverändert");
+  assert.deepEqual(errors, []);
+});
+
 test("Ohne CT-Anmeldung (Anonymous) erscheint ein verständlicher Hinweis", async () => {
   const { page } = await openExtension(false);
   await page.locator("#msg.bad").waitFor();
