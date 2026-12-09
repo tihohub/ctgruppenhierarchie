@@ -796,3 +796,185 @@ select {
   border-top: 1px solid var(--line);
   padding-top: 12px;
 }
+/* ---- Saison-Design (Einstellungen → Design → Saison) ----
+   Advent: Nachthimmel, Gold, Adventskranz; nach Weihnachten: Rodelhang mit Schlitten.
+   Die Deko erzeugt app.js; Animationen ruhen bei „Bewegung reduzieren“. */
+:root[data-theme="season"] {
+  color-scheme: dark;
+  --b: #e2b14a;
+  --link: #f5d78a;
+  --g: #8fe0a5;
+  --r: #ff9a9a;
+  --ink: #eef2fb;
+  --mut: #a7b3cf;
+  --line: #2a3a62;
+  --bg: #0f1830;
+  --surface: #16223f;
+  --on-b: #1a1406;
+  --sec: #34467a;
+  --input-line: #34467a;
+  --tree-line: #2a3a62;
+  --branch: #3a4c80;
+  --area: #111b35;
+  --stem-title: #2e2a40;
+  --vcard: #1b2848;
+  --vcard-line: #3a4c80;
+  --overlay: #000a;
+  --shadow: #0009;
+  --btn-bg: #1d2b50;
+  --btn-ink: #e9eefb;
+  --btn-line: #34467a;
+  --tog-ink: #e9eefb;
+  --green-bg: #173327;
+  --green-ink: #8fe0a5;
+  --green-line: #2d5c45;
+  --red-bg: #3a1a24;
+  --red-ink: #ff9a9a;
+  --red-line: #6e2c3a;
+  --purple: #d0b3ff;
+  --hit: #6b5413;
+  --hit-line: #e2b14a;
+  --match-bg: #3a3014;
+  --match-ink: #f5d78a;
+  --match-line: #7a6326;
+  --notice-bg: #2a2410;
+  --notice-line: #a8842f;
+  --tip-bg: #0a1020;
+  --tip-ink: #eef2fb;
+}
+:root[data-theme="season"] .stem-title {
+  border: 1px solid #6b5426;
+}
+:root[data-theme="season"] .stem-title a {
+  color: #f5d78a;
+}
+.season-deco {
+  display: none;
+}
+:root[data-theme="season"] .season-deco {
+  display: block;
+}
+:root[data-theme="season"] header {
+  position: relative;
+  overflow: hidden;
+}
+:root[data-season="winter"] header {
+  border-bottom: 0;
+}
+/* Sterne in der Kopfzeile */
+.season-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.season-stars i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #fff;
+  border-radius: 50%;
+  animation: ctgh-twinkle 3s infinite;
+}
+@keyframes ctgh-twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+/* Adventskranz: brennende Kerzen je nach Datum */
+:root[data-theme="season"] .season-wreath {
+  display: flex;
+}
+.season-wreath {
+  align-items: flex-end;
+  gap: 8px;
+  margin-right: 14px;
+}
+.season-wreath span {
+  color: #f5d78a;
+  font-size: 12px;
+  margin-right: 8px;
+  align-self: center;
+}
+.season-wreath .candles {
+  display: flex;
+  gap: 9px;
+  padding: 14px 10px 2px;
+  border-bottom: 5px solid #2f6b3f;
+  border-radius: 0 0 30px 30px;
+}
+.season-wreath i {
+  position: relative;
+  width: 10px;
+  height: 24px;
+  background: linear-gradient(#c0392b, #8e2318);
+  border-radius: 2px;
+}
+.season-wreath i.lit::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: -14px;
+  width: 8px;
+  height: 12px;
+  background: radial-gradient(#fff6c0, #f5b942 60%, transparent 70%);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  box-shadow: 0 0 14px 5px #f5b94266;
+  animation: ctgh-flicker 0.4s infinite alternate;
+}
+@keyframes ctgh-flicker {
+  to {
+    transform: scale(0.9, 1.08) translateX(0.5px);
+  }
+}
+/* Nach Weihnachten: Rodelhang unter der Kopfzeile */
+.season-land {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  line-height: 0;
+}
+.season-land svg {
+  width: 100%;
+  min-height: 44px;
+  aspect-ratio: 1280 / 60;
+}
+/* Schneefall über der App (in der Extension nur über dem App-Bereich) */
+.season-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  overflow: hidden;
+}
+.extension {
+  position: relative;
+}
+.extension .season-snow {
+  position: absolute;
+}
+.season-snow i {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #fff;
+  animation: ctgh-fall linear infinite;
+}
+@keyframes ctgh-fall {
+  to {
+    transform: translate(40px, 105vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-snow,
+  .season-stars i,
+  .season-wreath i.lit::before {
+    animation: none;
+  }
+  .season-snow {
+    display: none !important;
+  }
+}
+@media print {
+  .season-deco {
+    display: none !important;
+  }
+}
