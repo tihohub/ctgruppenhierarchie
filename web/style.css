@@ -42,6 +42,51 @@
   --notice-line: #d4a72c;
   --tip-bg: #17202a;
   --tip-ink: #fff;
+  --link: #0969da;
+}
+/* Dunkles Design (Einstellungen → Design → Dunkel oder Automatisch) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --b: #316dca;
+  --link: #539bf5;
+  --g: #6bc46d;
+  --r: #f47067;
+  --ink: #cdd9e5;
+  --mut: #909dab;
+  --line: #444c56;
+  --bg: #22272e;
+  --surface: #2d333b;
+  --on-b: #fff;
+  --sec: #545d68;
+  --input-line: #545d68;
+  --tree-line: #444c56;
+  --branch: #545d68;
+  --area: #262c34;
+  --stem-title: #2c3d55;
+  --vcard: #323a44;
+  --vcard-line: #4d5661;
+  --overlay: #0009;
+  --shadow: #0008;
+  --btn-bg: #373e47;
+  --btn-ink: #cdd9e5;
+  --btn-line: #4d5661;
+  --tog-ink: #cdd9e5;
+  --green-bg: #26372c;
+  --green-ink: #8ddb8c;
+  --green-line: #3f6248;
+  --red-bg: #3d2a2c;
+  --red-ink: #f47067;
+  --red-line: #6b3a3a;
+  --purple: #dcbdfb;
+  --hit: #6c5a17;
+  --hit-line: #c69026;
+  --match-bg: #3f3420;
+  --match-ink: #f2cc60;
+  --match-line: #7d6328;
+  --notice-bg: #3b3420;
+  --notice-line: #966600;
+  --tip-bg: #11151a;
+  --tip-ink: #e6edf3;
 }
 * {
   box-sizing: border-box;
@@ -297,7 +342,7 @@ select {
   width: 29px;
 }
 .link {
-  color: var(--b);
+  color: var(--link);
   text-decoration: none;
   font-weight: 650;
 }
@@ -351,7 +396,7 @@ select {
   padding: 0 0 0 5px;
 }
 .reset {
-  color: var(--b);
+  color: var(--link);
 }
 .visual-area {
   overflow: auto;
@@ -589,7 +634,7 @@ select {
 }
 .legal-links button {
   background: none;
-  color: var(--b);
+  color: var(--link);
   padding: 0;
   text-decoration: underline;
   font-weight: 600;
@@ -646,7 +691,7 @@ select {
 }
 .jump:hover {
   text-decoration-style: solid;
-  color: var(--b);
+  color: var(--link);
 }
 .mpaths .jump {
   color: var(--mut);
@@ -726,9 +771,9 @@ select {
   margin: 4px 0 0;
   padding-left: 20px;
 }
-/* CT-Extension: Anmeldung läuft über CT, daher keine Felder für Adresse und Token */
-.extension .ext-hide,
-.extension #settingsBtn {
+/* CT-Extension: Anmeldung läuft über CT, daher keine Felder für Adresse und Token;
+   die Einstellungen enthalten dort nur das Design */
+.extension .ext-hide {
   display: none !important;
 }
 .upd-box {
@@ -746,4 +791,8 @@ select {
 }
 .upd-box .check input {
   width: auto;
+}
+.design-box {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
 }
