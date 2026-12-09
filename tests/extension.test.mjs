@@ -69,7 +69,8 @@ test("Extension lädt sofort mit der CT-Anmeldung, ohne Token", async () => {
   await page.locator("#ctgh-app:not(.hidden)").waitFor();
   assert.match(await page.locator("#ctgh #stats").textContent(), /47 \/ 48 Gruppen/);
   assert.equal(await page.locator("#token").isVisible(), false);
-  assert.equal(await page.locator("#settingsBtn").isVisible(), false);
+  // Einstellungen gibt es, sie enthalten in der Extension nur das Design
+  assert.equal(await page.locator("#settingsBtn").isVisible(), true);
   assert.equal(await page.locator("#welcome").isVisible(), false);
   // Gestaltung der App ist geladen (Knöpfe in der App sind blau hinterlegt)
   const appBtn = await page
@@ -113,6 +114,27 @@ test("Gestaltung der App verändert die CT-Seite nicht", async () => {
   assert.equal(ct.h1, "32px", "CT-Überschrift behält die Standardgröße");
   assert.equal(ct.body, "rgba(0, 0, 0, 0)", "CT-Seitenhintergrund unverändert");
   assert.equal(ct.bodyMargin, "8px", "CT-Seitenrand unverändert");
+});
+
+test("Extension: dunkles Design färbt nur den App-Bereich, CT bleibt unverändert", async () => {
+  const { page, errors } = await openExtension();
+  await page.locator("#ctgh-app:not(.hidden)").waitFor();
+  await page.click("#settingsBtn");
+  assert.equal(await page.locator("#design").isVisible(), true);
+  assert.equal(await page.locator("#connect").isVisible(), false);
+  assert.equal(await page.locator("#base").isVisible(), false);
+  await page.selectOption("#design", "dark");
+  const farben = await page.evaluate(() => ({
+    app: getComputedStyle(document.getElementById("ctgh")).backgroundColor,
+    theme: document.getElementById("ctgh").dataset.theme,
+    html: document.documentElement.dataset.theme,
+    body: getComputedStyle(document.body).backgroundColor,
+  }));
+  assert.equal(farben.theme, "dark");
+  assert.equal(farben.app, "rgb(34, 39, 46)");
+  assert.equal(farben.html, undefined, "Design-Kennzeichen nur am App-Bereich");
+  assert.equal(farben.body, "rgba(0, 0, 0, 0)", "CT-Seitenhintergrund unverändert");
+  assert.deepEqual(errors, []);
 });
 
 test("Ohne CT-Anmeldung (Anonymous) erscheint ein verständlicher Hinweis", async () => {

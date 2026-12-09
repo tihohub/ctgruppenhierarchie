@@ -423,6 +423,37 @@ test("Sitzungs-Timeout: Warnung nach 58 Minuten, Löschen nach 60 Minuten", asyn
   assert.match(await text(page, "#msg"), /Inaktivität/);
 });
 
+test("Design: Hell, Dunkel und Automatisch, wird gemerkt, Druck immer hell", async () => {
+  const page = await openApp();
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  // Start: Hell, wie bisher
+  assert.equal(await page.inputValue("#design"), "light");
+  assert.equal(await theme(), "light");
+  assert.equal(await bg(), "rgb(246, 248, 250)");
+  // Dunkel
+  await page.selectOption("#design", "dark");
+  assert.equal(await theme(), "dark");
+  assert.equal(await bg(), "rgb(34, 39, 46)");
+  // bleibt nach dem Neuladen erhalten
+  await page.reload();
+  assert.equal(await page.inputValue("#design"), "dark");
+  assert.equal(await theme(), "dark");
+  // Drucken immer hell, danach wieder dunkel
+  await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+  assert.equal(await theme(), "light");
+  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+  assert.equal(await theme(), "dark");
+  // Automatisch folgt dem Betriebssystem
+  await page.selectOption("#design", "auto");
+  await page.emulateMedia({ colorScheme: "light" });
+  assert.equal(await theme(), "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 test("Lokaler Server lehnt Anfragen fremder Webseiten ab", async () => {
   const r = await fetch(APP + "ct", {
     method: "POST",

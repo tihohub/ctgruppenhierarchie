@@ -1068,6 +1068,43 @@ function idleCheck() {
 }
 setInterval(idleCheck, 5000);
 
+// ---- Design: Hell, Dunkel oder Automatisch (wie das Betriebssystem) ----
+// Die Wahl wird nur im Browser gespeichert. In der CT-Extension gilt sie nur für den
+// App-Bereich (#ctgh), CT selbst bleibt unverändert. Gedruckt wird immer hell.
+const DESIGNS = ["light", "dark", "auto"],
+  darkMQ = matchMedia("(prefers-color-scheme: dark)");
+let designMem = "light";
+function designChoice() {
+  try {
+    const d = localStorage.getItem("ctg_design");
+    if (DESIGNS.includes(d)) designMem = d;
+  } catch {
+    // Speichern nicht möglich: Wahl gilt bis zum Neuladen
+  }
+  return designMem;
+}
+function applyDesign(printing) {
+  const d = designChoice(),
+    dark = !printing && (d === "dark" || (d === "auto" && darkMQ.matches));
+  (document.getElementById("ctgh") || document.documentElement).dataset.theme = dark
+    ? "dark"
+    : "light";
+  $("design").value = d;
+}
+$("design").onchange = () => {
+  designMem = DESIGNS.includes($("design").value) ? $("design").value : "light";
+  try {
+    localStorage.setItem("ctg_design", designMem);
+  } catch {
+    // siehe designChoice
+  }
+  applyDesign();
+};
+darkMQ.addEventListener("change", () => applyDesign());
+addEventListener("beforeprint", () => applyDesign(true));
+addEventListener("afterprint", () => applyDesign());
+applyDesign();
+
 // ---- CT-Extension: sofort mit der Anmeldung des Nutzers in CT laden ----
 if (CT_MODE === "extension") {
   // In CT sitzt die App in einem eigenen Bereich (#ctgh); dort die Kennzeichnung setzen
