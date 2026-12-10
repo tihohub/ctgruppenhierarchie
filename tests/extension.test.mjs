@@ -81,6 +81,12 @@ test("Testversion: eigenes Kürzel, Zusatz in der Version, echte Kürzel-Pfade u
   };
   assert.equal(geht("v2.0-test.abc1234"), false);
   assert.equal(geht("v2.0", "--kuerzel", "irgendwas"), false);
+  assert.equal(geht("v2.0-vorschau.abc1234", "--kuerzel", "gruppenhierarchietest"), false);
+  // Vorschau unter dem echten Kürzel der 2.x
+  assert.equal(geht("v2.0-vorschau.abc1234"), true);
+  const vorschau = readFileSync("dist/extension/index.html", "utf8");
+  assert.match(vorschau, /src="\/ccm\/gruppenhierarchie2\/assets\/app\.js\?v=v2\.0-vorschau\.abc1234"/);
+  assert.match(readFileSync("dist/extension/assets/app.js", "utf8"), /v2\.0-vorschau\.abc1234/);
   // für die folgenden Tests wieder die normale Extension bauen
   execFileSync("python3", ["tools/build_extension.py", "v0.1"]);
 });
