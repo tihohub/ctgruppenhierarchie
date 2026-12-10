@@ -454,7 +454,7 @@ test("Design: Hell, Dunkel und Automatisch, wird gemerkt, Druck immer hell", asy
   await page.close();
 });
 
-test("Saison-Design: Adventskranz nach Datum, Rodelhang nach Weihnachten, hell und dunkel", async () => {
+test("Saison-Design: Bilder des Kirchenjahres nach Datum, hell und dunkel", async () => {
   async function seasonPage(date) {
     const page = await browser.newPage({ viewport: { width: 1250, height: 800 } });
     page.errors = [];
@@ -524,35 +524,89 @@ test("Saison-Design: Adventskranz nach Datum, Rodelhang nach Weihnachten, hell u
   assert.deepEqual(page.errors, []);
   await page.close();
 
-  // Nach Weihnachten: Kinder auf dem Schlitten statt Kranz
+  const scene = (page) =>
+    page.evaluate(() => ({
+      scene: document.documentElement.dataset.scene,
+      svg: !!document.querySelector("header .season-scene svg"),
+      headerH: document.querySelector("header").getBoundingClientRect().height,
+      // Titel und Knöpfe liegen über dem Bild (eigene Ebene)
+      titleOnTop: getComputedStyle(document.querySelector("header h1")).zIndex === "1",
+    }));
+
+  // Weihnachten (24.12.–6.1.): eigenes Bild (die Weisen), kein Schnee, eigene Farben
   page = await seasonPage("2026-12-28T10:00:00");
   i = await info(page);
+  let sc = await scene(page);
+  assert.equal(i.season, "weihnachten");
+  assert.equal(sc.scene, "weihnachten");
+  assert.equal(sc.svg, true);
+  assert.ok(sc.headerH >= 120);
+  assert.equal(sc.titleOnTop, true, "Titel liegt über dem Bild");
+  assert.equal(i.candles + i.flakes, 0);
+  assert.equal(i.land, false);
+  assert.equal(i.bg, "rgb(22, 19, 42)");
+  // helle Fassung mit eigenen Farben
+  await page.selectOption("#design", "light");
+  i = await info(page);
+  assert.equal(i.theme, "light");
+  assert.equal(i.bg, "rgb(251, 247, 239)");
+  assert.equal((await scene(page)).svg, true);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+
+  // Winter ab 7.1.: Kinder auf dem Schlitten
+  page = await seasonPage("2027-01-10T10:00:00");
+  i = await info(page);
   assert.equal(i.season, "winter");
-  assert.equal(i.candles, 0);
   assert.equal(i.land, true);
+  assert.equal((await scene(page)).svg, false);
   assert.equal(await page.locator(".season-land").isVisible(), true);
   assert.deepEqual(page.errors, []);
   await page.close();
 
-  // Advent ohne Kerze: ab dem Montag nach dem Volkstrauertag (2026: 16.11.)
+  // Advent ohne Kerze: ab dem Montag nach dem Volkstrauertag (2026: 16.11.), Bild Dämmerung
   page = await seasonPage("2026-11-20T10:00:00");
   i = await info(page);
   assert.equal(i.season, "advent");
+  assert.equal((await scene(page)).svg, true);
   assert.equal(i.candles, 4);
   assert.equal(i.lit, 0);
   assert.equal(i.label, "Bald ist Advent");
+  assert.equal(i.flakes, 0);
   assert.deepEqual(page.errors, []);
   await page.close();
 
-  // Phasen ohne eigenes Bild: normales Design ohne Deko
+  // Heiligabend am 4. Advent (2028): Weihnachtsbild und Kranz mit vier Kerzen
+  page = await seasonPage("2028-12-24T10:00:00");
+  i = await info(page);
+  assert.equal(i.season, "weihnachten");
+  assert.equal(i.lit, 4);
+  assert.equal(i.label, "4. Advent");
+  await page.close();
+
+  // Karfreitag: Kreuze, gedämpfte Farben
+  page = await seasonPage("2027-03-26T10:00:00");
+  i = await info(page);
+  assert.equal(i.season, "ostern");
+  assert.equal((await scene(page)).scene, "karfreitag");
+  assert.equal(i.bg, "rgb(13, 13, 18)");
+  assert.deepEqual(page.errors, []);
+  await page.close();
+
+  // Frühling: Blumenwiese bei Nacht
   page = await seasonPage("2027-06-15T10:00:00");
   i = await info(page);
   assert.equal(i.theme, "dark");
+  assert.equal(i.season, "fruehling");
+  assert.equal(i.bg, "rgb(18, 26, 36)");
+  assert.deepEqual(page.errors, []);
+  await page.uncheck("#seasonOn");
+  i = await info(page);
   assert.equal(i.season, undefined);
-  assert.equal(i.flakes, 0);
-  assert.equal(i.bg, "rgb(34, 39, 46)");
-  // Haken aus entfernt die Deko, Hell/Dunkel bleibt
+  assert.equal((await scene(page)).svg, false);
+  assert.equal(i.bg, "rgb(34, 39, 46)", "ohne Haken wieder normales Dunkel");
   await page.close();
+  // Haken aus entfernt die Deko, Hell/Dunkel bleibt
   page = await seasonPage("2026-12-09T10:00:00");
   await page.uncheck("#seasonOn");
   i = await info(page);
