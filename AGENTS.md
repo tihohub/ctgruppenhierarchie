@@ -124,9 +124,9 @@ verständlich erklären. Sprache in Oberfläche, Doku und Kommunikation: Deutsch
 - `tools/build_web.py` – baut die Webseite für GitHub Pages (Job `webseite` in `release.yml`)
 - `tools/build_extension.py` – baut das ZIP der CT-Extension. CT übernimmt nur den INHALT der
   `index.html` in die eigene Seite und setzt `<base href>` auf die Startseite: deshalb
-  absolute Pfade `/ccm/gruppenhierarchie/assets/…`, kein `<style>`/Inline-Skript, alle
+  absolute Pfade `/ccm/gruppenhierarchie1/assets/…`, kein `<style>`/Inline-Skript, alle
   CSS-Regeln auf den Bereich `#ctgh` beschränkt (sonst ändern sie das CT-Menü), Element-ID
-  `app` → `ctgh-app`. Das Kürzel `gruppenhierarchie` ist fest eingebaut. Der Schein-CT
+  `app` → `ctgh-app`. Das Kürzel ist fest eingebaut: 1.x `gruppenhierarchie1`, 2.x `gruppenhierarchie2` (bis v1.2: `gruppenhierarchie`). Der Schein-CT
   (`tests/fake_ct.py`) ahmt diese Einbettung nach.
 - `desktop/src-tauri/` – Desktop-App (Tauri v2, Rust-Gerüst, wird kaum angefasst). Zeigt
   `dist/webseite` an; Anfragen an CT über das HTTP-Plugin. Gebaut für Windows und Linux in
@@ -146,7 +146,7 @@ Varianten unterscheiden sich nur darin, wie die Anfragen zu CT gelangen:
 | Webseite (GitHub Pages) | Browser fragt CT direkt; ein CT-Admin hat die Adresse unter CORS freigegeben |
 | Desktop-App (Tauri, Windows/Linux) | Programm fragt CT direkt |
 | Python-Version (macOS und alle mit Python) | kleiner lokaler Server reicht Anfragen weiter |
-| CT-Extension (Kürzel `gruppenhierarchie`) | läuft in CT unter `/ccm/gruppenhierarchie/`, nutzt die CT-Sitzung (kein Token) |
+| CT-Extension (Kürzel `gruppenhierarchie1`, ab 2.0 `gruppenhierarchie2`) | läuft in CT unter `/ccm/gruppenhierarchie1/`, nutzt die CT-Sitzung (kein Token) |
 
 Entfallen: CSV-Import. Keine native Mac-App: ohne kostenpflichtiges Apple Developer Program
 (Developer ID, Notarisierung) blockiert macOS weitergegebene Apps; Mac-Nutzer verwenden

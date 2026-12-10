@@ -20,7 +20,7 @@ import re, shutil, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-KUERZEL = "gruppenhierarchie"  # muss in CT beim Anlegen der Erweiterung genau so eingetragen werden
+KUERZEL = "gruppenhierarchie1"  # 1.x; 2.x nutzt gruppenhierarchie2. Muss in CT beim Anlegen der Erweiterung genau so eingetragen werden
 BASE = f"/ccm/{KUERZEL}/assets/"
 SCOPE = "#ctgh"
 

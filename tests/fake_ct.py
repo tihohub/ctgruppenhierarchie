@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 TOKEN = "test-token"
 # Simulierte CT-Anmeldung im Browser (für die Extension): dieses Cookie gilt als angemeldet
 SESSION_COOKIE = "ct_session=angemeldet"
-# Optional: Ordner einer gebauten Extension, ausgeliefert unter /ccm/gruppenhierarchie/
+# Optional: Ordner einer gebauten Extension, ausgeliefert unter /ccm/gruppenhierarchie1/
 EXT_DIR = os.environ.get("CTG_EXT_DIR")
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css"}
 GROUPS = {1: "A", 2: "B", 3: "C", 4: "D", 5: "X", 6: "Y", 7: "Z", 8: "Alter Kreis"}
@@ -101,9 +101,9 @@ class Handler(BaseHTTPRequestHandler):
         path = self._record()
         if path == "/_test/requests":
             return self._send(200, REQUESTS)
-        if EXT_DIR and path.startswith("/ccm/gruppenhierarchie/assets/"):
-            return self._file(path[len("/ccm/gruppenhierarchie/") :])
-        if EXT_DIR and path.startswith("/ccm/gruppenhierarchie"):
+        if EXT_DIR and path.startswith("/ccm/gruppenhierarchie1/assets/"):
+            return self._file(path[len("/ccm/gruppenhierarchie1/") :])
+        if EXT_DIR and path.startswith("/ccm/gruppenhierarchie1"):
             return self._ct_page()
         token_ok = self.headers.get("Authorization") == "Login " + TOKEN
         session_ok = SESSION_COOKIE in (self.headers.get("Cookie") or "")

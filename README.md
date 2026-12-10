@@ -48,11 +48,13 @@ Die App läuft als Erweiterung innerhalb von CT. Nutzer öffnen sie wie jeden an
 
 1. Unter [Releases](https://github.com/tihohub/ctgruppenhierarchie/releases/latest) die Datei `ct-gruppenhierarchie-extension-….zip` herunterladen (nicht entpacken).
 2. In CT: **Admin-Einstellungen → Erweiterungen** → **Erweiterung hinzufügen**.
-3. Name: z. B. `Gruppenhierarchie`. **Kürzel: genau `gruppenhierarchie`** (sonst bleibt die Seite leer). Bei Bedarf „im Menü anzeigen“ anhaken.
+3. Name: z. B. `Gruppenhierarchie`. **Kürzel: genau `gruppenhierarchie1`** (sonst bleibt die Seite leer). Bei Bedarf „im Menü anzeigen“ anhaken.
 4. Die ZIP-Datei hochladen und speichern.
-5. Aufrufen über das Menü oder unter `https://eure-gemeinde.church.tools/ccm/gruppenhierarchie/`.
+5. Aufrufen über das Menü oder unter `https://eure-gemeinde.church.tools/ccm/gruppenhierarchie1/`.
 
 **Update:** Die Erweiterung in CT über den Stift öffnen, die ZIP-Datei der neuen Version hochladen und speichern. Seit v28 lädt der Browser die neue Version danach von selbst (vorher war Strg+Shift+R nötig). Die Extension aktualisiert sich nicht von selbst, ein CT-Admin muss das neue ZIP hochladen.
+
+**Wechsel von v1.2 oder älter auf v1.3:** Das Kürzel heißt jetzt `gruppenhierarchie1` (bisher `gruppenhierarchie`). Die Extension deshalb einmal neu anlegen (Schritte 2–4 mit dem neuen Kürzel) und danach die alte Erweiterung löschen. Das gewählte Design bleibt erhalten. Version 2.x bekommt später das Kürzel `gruppenhierarchie2`.
 
 Hinweis: Erweiterungen sind nicht in jedem CT-Paket verfügbar. Fehlt der Menüpunkt „Erweiterungen“, eine der anderen Varianten nutzen.
 
@@ -187,7 +189,7 @@ Details: `PRIVACY.txt`
 - **„Anmeldung fehlgeschlagen“:** Login-Token prüfen bzw. neu erzeugen.
 - **„Zugriff verweigert“:** Dem Benutzer fehlen in CT Rechte.
 - **„CT-Instanz nicht erreichbar“:** CT-Adresse und Internetverbindung prüfen.
-- **Leere Seite (CT-Extension):** Das Kürzel der Erweiterung in CT muss genau `gruppenhierarchie` lauten. Nach einem Update die Seite mit Strg+Shift+R neu laden.
+- **Leere Seite (CT-Extension):** Das Kürzel der Erweiterung in CT muss genau `gruppenhierarchie1` lauten (bis v1.2: `gruppenhierarchie`). Nach einem Update die Seite mit Strg+Shift+R neu laden.
 - **„Nicht angemeldet …“ (CT-Extension):** In CT neu anmelden und die Seite neu laden.
 - **„Keine Verbindung zu CT …“ (Webseite):** Die CORS-Freigabe fehlt oder die CT-Adresse ist falsch, siehe [Webseite](#webseite-ohne-installation).
 - **„Der Computer wurde durch Windows geschützt“ (Desktop-App):** Weitere Informationen → Trotzdem ausführen (Programm ist nicht signiert).
