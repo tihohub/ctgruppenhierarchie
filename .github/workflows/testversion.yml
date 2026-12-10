@@ -2,7 +2,7 @@
 # Sie ist KEIN Release: Sie erscheint nur unter Actions (Download „Artifacts“, 30 Tage),
 # nicht unter Releases, und die Desktop-App holt sie nicht.
 # In CT als zweite Erweiterung mit dem Kürzel „gruppenhierarchietest“ hochladen;
-# die echte Erweiterung („gruppenhierarchie“) bleibt unberührt.
+# die echte Erweiterung („gruppenhierarchie2“) bleibt unberührt.
 name: Testversion Extension
 
 on:

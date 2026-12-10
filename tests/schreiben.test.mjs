@@ -61,7 +61,7 @@ before(async () => {
 after(() => ct?.kill());
 
 test("Extension: verschieben, zusätzlich einordnen und lösen", async () => {
-  const x = laden("/ccm/gruppenhierarchie/");
+  const x = laden("/ccm/gruppenhierarchie2/");
   const m = await x.load(CT, "");
   // Y (6) von X (5) nach B (2) verschieben
   assert.deepEqual(await x.change(m, 6, [2], [5], [5]), [2]);
@@ -75,7 +75,7 @@ test("Extension: verschieben, zusätzlich einordnen und lösen", async () => {
 });
 
 test("Geänderter Stand in CT: nichts wird geschrieben", async () => {
-  const x = laden("/ccm/gruppenhierarchie/");
+  const x = laden("/ccm/gruppenhierarchie2/");
   const m = await x.load(CT, "");
   await setzen(6, [2]); // jemand anderes hat Y inzwischen unter B gehängt
   const vorher = (await schreibAnfragen()).length;
@@ -85,7 +85,7 @@ test("Geänderter Stand in CT: nichts wird geschrieben", async () => {
 });
 
 test("Fehlende Rechte: verständliche Meldung, Teiländerung wird gemeldet", async () => {
-  const x = laden("/ccm/gruppenhierarchie/");
+  const x = laden("/ccm/gruppenhierarchie2/");
   const m = await x.load(CT, "");
   // Y unter C (keine Rechte) → nichts geändert
   await assert.rejects(x.change(m, 6, [3], [], [5]), (e) => e.kind === "rights" && /nichts geändert/.test(e.message));
@@ -106,7 +106,7 @@ test("Testversion schreibt wie die Extension, auch bei echten Gruppen (keine Spe
 
 test("Außerhalb der Extension wird nie geschrieben", async () => {
   const w = laden("/");
-  const m = await laden("/ccm/gruppenhierarchie/").load(CT, "");
+  const m = await laden("/ccm/gruppenhierarchie2/").load(CT, "");
   const vorher = (await schreibAnfragen()).length;
   // Webseite: die Prüfung liest noch, aber jede Schreibanfrage wird abgelehnt
   await assert.rejects(w.change(m, 6, [2], [], [5]));

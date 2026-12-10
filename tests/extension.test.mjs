@@ -8,7 +8,7 @@ import { chromium } from "playwright";
 
 const CT_PORT = 8794;
 const CT = `http://127.0.0.1:${CT_PORT}`;
-const EXT = CT + "/ccm/gruppenhierarchie/";
+const EXT = CT + "/ccm/gruppenhierarchie2/";
 let ct, browser;
 
 before(async () => {
@@ -58,8 +58,8 @@ test("ZIP enthält index.html und assets/ direkt im Wurzelverzeichnis, mit absol
   assert.deepEqual(names.sort(), ["assets/app.js", "assets/style.css", "index.html"]);
   const index = readFileSync("dist/extension/index.html", "utf8");
   // Versionsnummer an den Verweisen: nach einem Update lädt der Browser die neuen Dateien
-  assert.match(index, /href="\/ccm\/gruppenhierarchie\/assets\/style\.css\?v=v0\.1"/);
-  assert.match(index, /src="\/ccm\/gruppenhierarchie\/assets\/app\.js\?v=v0\.1"/);
+  assert.match(index, /href="\/ccm\/gruppenhierarchie2\/assets\/style\.css\?v=v0\.1"/);
+  assert.match(index, /src="\/ccm\/gruppenhierarchie2\/assets\/app\.js\?v=v0\.1"/);
   assert.doesNotMatch(index, /<iframe|<style/);
   assert.match(readFileSync("dist/extension/assets/app.js", "utf8"), /v0\.1/);
 });
@@ -68,7 +68,7 @@ test("Testversion: eigenes Kürzel, Zusatz in der Version, echte Kürzel-Pfade u
   execFileSync("python3", ["tools/build_extension.py", "v2.0-test.abc1234", "--kuerzel", "gruppenhierarchietest"]);
   const index = readFileSync("dist/extension/index.html", "utf8");
   assert.match(index, /src="\/ccm\/gruppenhierarchietest\/assets\/app\.js\?v=v2\.0-test\.abc1234"/);
-  assert.doesNotMatch(index, /\/ccm\/gruppenhierarchie\//);
+  assert.doesNotMatch(index, /\/ccm\/gruppenhierarchie2\//);
   assert.match(readFileSync("dist/extension/assets/app.js", "utf8"), /v2\.0-test\.abc1234/);
   // Zusatz nur für die Testversion, andere Kürzel gar nicht
   const geht = (...a) => {

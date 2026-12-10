@@ -20,10 +20,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 TOKEN = "test-token"
 # Simulierte CT-Anmeldung im Browser (für die Extension): dieses Cookie gilt als angemeldet
 SESSION_COOKIE = "ct_session=angemeldet"
-# Optional: Ordner einer gebauten Extension, ausgeliefert unter /ccm/gruppenhierarchie/
+# Optional: Ordner einer gebauten Extension, ausgeliefert unter /ccm/gruppenhierarchie2/
 EXT_DIR = os.environ.get("CTG_EXT_DIR")
 # Kürzel, unter dem die Extension ausgeliefert wird (Testversion: gruppenhierarchietest)
-EXT = "/ccm/" + os.environ.get("CTG_EXT_KUERZEL", "gruppenhierarchie")
+EXT = "/ccm/" + os.environ.get("CTG_EXT_KUERZEL", "gruppenhierarchie2")
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css"}
 GROUPS = {1: "A", 2: "B", 3: "C", 4: "D", 5: "X", 6: "Y", 7: "Z", 8: "Alter Kreis"}
 STATUS = {8: 2}  # alle anderen Gruppen: 1 = aktiv
