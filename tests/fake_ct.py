@@ -125,7 +125,11 @@ class Handler(BaseHTTPRequestHandler):
         body = re.sub(r"<style.*?</style>", "", body, flags=re.S)
         page = (
             '<!doctype html><html lang="de"><head><meta charset="utf-8"><base href="/">'
-            "<title>CT</title></head><body>"
+            "<title>CT</title>"
+            # CT-Linkfarben (hell/dunkel), damit Tests sehen, ob sie in die App durchschlagen
+            "<style>a{color:rgb(0,99,173)}body.dark a{color:rgb(102,156,255)}</style>"
+            # CT setzt Hell/Dunkel als Klasse am <body> (beobachtet 10.12.2026)
+            '</head><body class="light">'
             '<nav id="ct-nav"><h1 class="ct-title">Gemeinde</h1>'
             '<button class="ct-btn">Gruppen</button><input class="ct-input"></nav>'
             '<div id="app">' + body + "</div></body></html>"

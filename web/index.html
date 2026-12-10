@@ -74,12 +74,17 @@
             <p id="user" class="note"></p>
             <div class="design-box">
               <label for="design">Design</label
-              ><select id="design">
+              ><select id="design" class="ext-hide">
                 <option value="light">Hell</option>
                 <option value="dark">Dunkel</option>
                 <option value="auto">Automatisch (wie das Betriebssystem)</option>
-                <option value="season">Saison (Advent und Winter)</option>
               </select>
+              <p id="designCt" class="note hidden">
+                Hell oder Dunkel richtet sich nach der Einstellung in CT.
+              </p>
+              <label class="check"
+                ><input id="seasonOn" type="checkbox" /> Saison-Design (Advent und Winter)</label
+              >
             </div>
           </div>
         </div>

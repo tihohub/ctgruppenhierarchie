@@ -626,6 +626,10 @@ select {
   background: #ffd33d;
   color: #17202a;
 }
+/* Eigene Linkfarbe, damit in der Extension nicht CTs Linkfarbe durchschlägt */
+a {
+  color: var(--link);
+}
 .legal-links {
   display: flex;
   gap: 12px;
@@ -796,10 +800,21 @@ select {
   border-top: 1px solid var(--line);
   padding-top: 12px;
 }
-/* ---- Saison-Design (Einstellungen → Design → Saison) ----
-   Advent: Nachthimmel, Gold, Adventskranz; nach Weihnachten: Rodelhang mit Schlitten.
-   Die Deko erzeugt app.js; Animationen ruhen bei „Bewegung reduzieren“. */
-:root[data-theme="season"] {
+.design-box .check {
+  font-weight: 400;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 10px 0 0;
+}
+.design-box .check input {
+  width: auto;
+}
+/* ---- Saison-Design (Einstellungen → Haken „Saison-Design“) ----
+   Advent: Adventskranz; nach Weihnachten: Rodelhang mit Schlitten. Jeweils in einer dunklen
+   Fassung (Nachthimmel, Gold) und einer hellen (Wintertag). data-season steht nur, solange
+   eine Saison läuft. Die Deko erzeugt app.js; Animationen ruhen bei „Bewegung reduzieren“. */
+:root[data-theme="dark"][data-season] {
   color-scheme: dark;
   --b: #e2b14a;
   --link: #f5d78a;
@@ -842,21 +857,31 @@ select {
   --tip-bg: #0a1020;
   --tip-ink: #eef2fb;
 }
-:root[data-theme="season"] .stem-title {
+:root[data-theme="dark"][data-season] .stem-title {
   border: 1px solid #6b5426;
 }
-:root[data-theme="season"] .stem-title a {
+:root[data-theme="dark"][data-season] .stem-title a {
   color: #f5d78a;
 }
 .season-deco {
   display: none;
 }
-:root[data-theme="season"] .season-deco {
+:root[data-season] .season-deco {
   display: block;
 }
-:root[data-theme="season"] header {
+:root[data-season] header {
   position: relative;
   overflow: hidden;
+}
+/* Helle Fassung: heller Winterhimmel in der Kopfzeile, keine Sterne */
+:root[data-theme="light"][data-season="advent"] header {
+  background: linear-gradient(#cfe0f4, #eef4fb);
+}
+:root[data-theme="light"][data-season="winter"] header {
+  background: linear-gradient(#a8cdf0, #e6f1fb);
+}
+:root[data-theme="light"][data-season] .season-stars {
+  display: none;
 }
 :root[data-season="winter"] header {
   border-bottom: 0;
@@ -881,8 +906,11 @@ select {
   }
 }
 /* Adventskranz: brennende Kerzen je nach Datum */
-:root[data-theme="season"] .season-wreath {
+:root[data-season] .season-wreath {
   display: flex;
+}
+:root[data-theme="light"][data-season] .season-wreath span {
+  color: #8a5a12;
 }
 .season-wreath {
   align-items: flex-end;
@@ -937,6 +965,21 @@ select {
   min-height: 44px;
   aspect-ratio: 1280 / 60;
 }
+.season-land .snow1 {
+  fill: #e9f0fb;
+}
+.season-land .snow2 {
+  fill: #d5e2f5;
+}
+:root[data-theme="light"][data-season] .season-land {
+  background: #e6f1fb;
+}
+:root[data-theme="light"][data-season] .season-land .snow1 {
+  fill: #fff;
+}
+:root[data-theme="light"][data-season] .season-land .snow2 {
+  fill: #e0e9f6;
+}
 /* Schneefall über der App (in der Extension nur über dem App-Bereich) */
 .season-snow {
   position: fixed;
@@ -957,6 +1000,9 @@ select {
   border-radius: 50%;
   background: #fff;
   animation: ctgh-fall linear infinite;
+}
+:root[data-theme="light"][data-season] .season-snow i {
+  background: #a8bfdc;
 }
 @keyframes ctgh-fall {
   to {

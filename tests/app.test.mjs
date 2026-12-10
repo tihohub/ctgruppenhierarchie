@@ -454,7 +454,7 @@ test("Design: Hell, Dunkel und Automatisch, wird gemerkt, Druck immer hell", asy
   await page.close();
 });
 
-test("Saison-Design: Adventskranz nach Datum, Rodelhang nach Weihnachten, sonst hell", async () => {
+test("Saison-Design: Adventskranz nach Datum, Rodelhang nach Weihnachten, hell und dunkel", async () => {
   async function seasonPage(date) {
     const page = await browser.newPage({ viewport: { width: 1250, height: 800 } });
     page.errors = [];
@@ -468,7 +468,7 @@ test("Saison-Design: Adventskranz nach Datum, Rodelhang nach Weihnachten, sonst 
     await page.evaluate(() => {
       localStorage.clear();
       localStorage.setItem("ctg_welcome_v10", "1");
-      localStorage.setItem("ctg_design", "season");
+      localStorage.setItem("ctg_design", "season"); // Wahl aus v1.2: wird Dunkel mit Haken
     });
     await page.reload();
     return page;
@@ -483,13 +483,17 @@ test("Saison-Design: Adventskranz nach Datum, Rodelhang nach Weihnachten, sonst 
       land: !!document.querySelector(".season-land svg"),
       flakes: document.querySelectorAll(".season-snow i").length,
       bg: getComputedStyle(document.body).backgroundColor,
+      head: getComputedStyle(document.querySelector("header")).backgroundImage,
+      stars: !!document.querySelector(".season-stars")?.offsetParent,
     }));
 
   // 2. Advent 2026: zwei von vier Kerzen brennen, Schnee fällt
   let page = await seasonPage("2026-12-09T10:00:00");
-  assert.equal(await page.inputValue("#design"), "season");
+  assert.equal(await page.inputValue("#design"), "dark");
+  assert.equal(await page.isChecked("#seasonOn"), true);
+  assert.equal(await page.evaluate(() => localStorage.getItem("ctg_season")), "an");
   let i = await info(page);
-  assert.equal(i.theme, "season");
+  assert.equal(i.theme, "dark");
   assert.equal(i.season, "advent");
   assert.equal(i.candles, 4);
   assert.equal(i.lit, 2);
@@ -503,7 +507,20 @@ test("Saison-Design: Adventskranz nach Datum, Rodelhang nach Weihnachten, sonst 
   assert.equal(i.theme, "light");
   assert.equal(await page.locator(".season-snow").isVisible(), false);
   await page.evaluate(() => dispatchEvent(new Event("afterprint")));
-  assert.equal((await info(page)).theme, "season");
+  assert.equal((await info(page)).theme, "dark");
+  // Helle Fassung: heller Himmel, Kranz bleibt, keine Sterne
+  await page.selectOption("#design", "light");
+  i = await info(page);
+  assert.equal(i.theme, "light");
+  assert.equal(i.season, "advent");
+  assert.equal(i.lit, 2);
+  assert.equal(i.bg, "rgb(246, 248, 250)");
+  assert.match(i.head, /gradient/);
+  assert.equal(i.stars, false);
+  // bleibt nach dem Neuladen erhalten
+  await page.reload();
+  assert.equal(await page.isChecked("#seasonOn"), true);
+  assert.equal((await info(page)).theme, "light");
   assert.deepEqual(page.errors, []);
   await page.close();
 
@@ -517,19 +534,22 @@ test("Saison-Design: Adventskranz nach Datum, Rodelhang nach Weihnachten, sonst 
   assert.deepEqual(page.errors, []);
   await page.close();
 
-  // Restliches Jahr: hell, keine Deko
+  // Restliches Jahr: normales Design ohne Deko
   page = await seasonPage("2027-06-15T10:00:00");
   i = await info(page);
-  assert.equal(i.theme, "light");
+  assert.equal(i.theme, "dark");
+  assert.equal(i.season, undefined);
   assert.equal(i.flakes, 0);
-  assert.equal(i.bg, "rgb(246, 248, 250)");
-  // Zurück auf Hell entfernt die Deko
+  assert.equal(i.bg, "rgb(34, 39, 46)");
+  // Haken aus entfernt die Deko, Hell/Dunkel bleibt
   await page.close();
   page = await seasonPage("2026-12-09T10:00:00");
-  await page.selectOption("#design", "light");
+  await page.uncheck("#seasonOn");
   i = await info(page);
-  assert.equal(i.theme, "light");
+  assert.equal(i.theme, "dark");
+  assert.equal(i.season, undefined);
   assert.equal(i.flakes + i.candles, 0);
+  assert.equal(await page.evaluate(() => localStorage.getItem("ctg_season")), "aus");
   await page.close();
 });
 
