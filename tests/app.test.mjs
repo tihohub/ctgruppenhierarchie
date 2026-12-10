@@ -638,17 +638,13 @@ test("Meeresrauschen: nur mit Haken, nur im Sommer, ruht ohne Haken", async () =
     return page;
   }
   const ton = () => $page.evaluate(() => (typeof sea === "object" && sea ? sea.ctx.state : "keiner"));
-  const oeffne = async () => {
-    await $page.click("#settingsBtn");
-    await $page.waitForSelector("#seaSound", { state: "visible" });
-  };
 
   // Sommer, Haken anfangs aus: kein Ton
   let page = await pageAm("2027-07-20T10:00:00");
   assert.equal(await page.isChecked("#seaSound"), false);
   assert.equal(await ton(), "keiner");
-  // Haken an: Rauschen läuft und wird gemerkt
-  await oeffne();
+  // Haken sitzt in der Kopfzeile; an: Rauschen läuft und wird gemerkt
+  assert.equal(await page.locator("header #seaSound").isVisible(), true);
   await page.check("#seaSound");
   await page.waitForFunction(() => sea && sea.ctx.state === "running");
   assert.equal(await page.evaluate(() => localStorage.getItem("ctg_meer")), "an");
@@ -656,18 +652,19 @@ test("Meeresrauschen: nur mit Haken, nur im Sommer, ruht ohne Haken", async () =
   await page.uncheck("#seaSound");
   await page.waitForFunction(() => sea.ctx.state === "suspended");
   assert.equal(await page.evaluate(() => localStorage.getItem("ctg_meer")), "aus");
-  // Ohne Saison-Design ist der Haken gesperrt und es bleibt still
+  // Ohne Saison-Design verschwindet der Haken und es bleibt still
   await page.check("#seaSound");
   await page.waitForFunction(() => sea.ctx.state === "running");
+  await page.click("#settingsBtn");
   await page.uncheck("#seasonOn");
   await page.waitForFunction(() => sea.ctx.state === "suspended");
-  assert.equal(await page.isDisabled("#seaSound"), true);
+  assert.equal(await page.locator("#seaSound").isVisible(), false);
   assert.deepEqual(page.errors, []);
   await page.close();
 
-  // Außerhalb des Sommers bleibt es trotz Haken still
+  // Außerhalb des Sommers: kein Haken zu sehen, still
   page = await pageAm("2027-10-05T10:00:00", "an");
-  assert.equal(await page.isChecked("#seaSound"), true);
+  assert.equal(await page.locator("#seaSound").isVisible(), false);
   assert.equal(await ton(), "keiner");
   await page.close();
 });

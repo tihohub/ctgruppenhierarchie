@@ -1292,7 +1292,7 @@ function ctDark() {
   return b.contains("dark") || (!b.contains("light") && darkMQ.matches);
 }
 let decoKey = "";
-// ---- Meeresrauschen (Haken, nur im Sommer, anfangs aus) ----
+// ---- Meeresrauschen (Haken in der Kopfzeile, nur beim Sommer-Bild sichtbar, anfangs aus) ----
 // Der Ton entsteht im Browser selbst (Web Audio): gefiltertes Rauschen, dessen Lautstärke und
 // Klangfarbe in langsamen Wellen an- und abschwillt. Keine Tondatei, kein fremder Server.
 // Browser spielen Ton erst nach einer Bedienung der Seite; bis dahin wartet das Rauschen auf
@@ -1394,7 +1394,6 @@ function applyDesign(printing) {
   $("design").value = d;
   $("seasonOn").checked = seasonMem;
   $("seaSound").checked = seaMem;
-  $("seaSound").disabled = !seasonMem;
   meer(!printing && seaMem && s?.season === "sommer");
 }
 $("design").onchange = () => {
