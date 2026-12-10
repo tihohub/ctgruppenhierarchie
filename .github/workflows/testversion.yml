@@ -1,8 +1,10 @@
 # Baut bei jeder Änderung im Branch v2 eine Testversion der CT-Extension.
 # Sie ist KEIN Release: Sie erscheint nur unter Actions (Download „Artifacts“, 30 Tage),
 # nicht unter Releases, und die Desktop-App holt sie nicht.
-# In CT als zweite Erweiterung mit dem Kürzel „gruppenhierarchietest“ hochladen;
-# die echte Erweiterung („gruppenhierarchie2“) bleibt unberührt.
+# Zwei Downloads:
+# - „…-testversion“: in CT als zweite Erweiterung mit dem Kürzel „gruppenhierarchietest“
+# - „…-2.0-vorschau“: Vorschau der 2.0 unter dem echten Kürzel „gruppenhierarchie2“
+#   (Version „2.0-vorschau.<Commit>“), bis es einen Release v2.0 gibt
 name: Testversion Extension
 
 on:
@@ -28,10 +30,19 @@ jobs:
       - name: Testversion bauen
         run: |
           python3 tools/build_extension.py "v2.0-test.${GITHUB_SHA::7}" --kuerzel gruppenhierarchietest
-      # Der Inhalt von dist/extension (index.html, assets/) liegt direkt im Download-ZIP –
+          mv dist/extension dist/testversion
+      # Vorschau unter dem echten Kürzel der 2.x („gruppenhierarchie2“) – kein Release
+      - name: Vorschau unter gruppenhierarchie2 bauen
+        run: python3 tools/build_extension.py "v2.0-vorschau.${GITHUB_SHA::7}"
+      # Der Inhalt (index.html, assets/) liegt direkt im Download-ZIP –
       # genau so, wie CT es zum Hochladen erwartet.
       - uses: actions/upload-artifact@v4
         with:
           name: ct-gruppenhierarchie-extension-testversion
+          path: dist/testversion/
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ct-gruppenhierarchie-extension-2.0-vorschau
           path: dist/extension/
           retention-days: 30

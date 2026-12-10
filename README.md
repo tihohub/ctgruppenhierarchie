@@ -230,6 +230,8 @@ Auf GitHub laufen die Tests bei jedem Pull Request automatisch.
 
 **Testversion der 2.0 (CT-Extension):** Bei jeder Änderung im Branch `v2` baut GitHub automatisch eine Testversion (*Actions → Testversion Extension → Artifacts*, 30 Tage). Sie ist kein Release. In CT als **zweite** Erweiterung mit dem Kürzel genau `gruppenhierarchietest` hochladen; die echte Erweiterung bleibt unberührt. Achtung: Die Testversion schreibt wie die fertige Extension und kann **alle Gruppen** umhängen, für die man in CT Rechte hat (die frühere Sperre auf „Test Gruppenhierarchie“ ist entfallen).
 
+**Vorschau der 2.0 unter dem echten Kürzel:** Im selben Lauf liegt ein zweiter Download *ct-gruppenhierarchie-extension-2.0-vorschau*. Er ist für die Erweiterung mit dem Kürzel genau `gruppenhierarchie2` gedacht und zeigt die Version „2.0-vorschau.<Commit>“. Auch das ist kein Release; Webseite, Desktop-App und Python-Version bleiben bei 1.x.
+
 Direkt aus dem Repo starten (ohne Release) geht mit `python3 python/ct_gruppenhierarchie.py`; die App zeigt dann „Entwicklungsversion“.
 
 ## Lizenz

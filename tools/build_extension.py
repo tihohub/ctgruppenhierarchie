@@ -92,8 +92,13 @@ def main(version, kuerzel=KUERZEL):
     if kuerzel not in (KUERZEL, TEST_KUERZEL):
         sys.exit(f"Unbekanntes Kürzel: {kuerzel!r}")
     BASE = f"/ccm/{kuerzel}/assets/"
-    # Testversionen dürfen einen Zusatz tragen (z. B. v2.0-test.abc1234), Releases nicht
-    muster = r"v\d+(\.\d+)*" if kuerzel == KUERZEL else r"v\d+(\.\d+)*-test\.[0-9a-z]+"
+    # Testversionen tragen einen Zusatz (z. B. v2.0-test.abc1234). Unter dem echten Kürzel ist
+    # außer der Release-Version nur eine Vorschau mit Zusatz „-vorschau.<Commit>“ erlaubt.
+    muster = (
+        r"v\d+(\.\d+)*(-vorschau\.[0-9a-z]+)?"
+        if kuerzel == KUERZEL
+        else r"v\d+(\.\d+)*-test\.[0-9a-z]+"
+    )
     if not re.fullmatch(muster, version):
         sys.exit(f"Ungültige Version: {version!r} (erwartet z. B. v1.0)")
     web = {
