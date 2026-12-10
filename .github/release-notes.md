@@ -2,7 +2,7 @@
 
 | Variante | Datei | Voraussetzung |
 |---|---|---|
-| **CT-Extension** (läuft direkt in CT) | `ct-gruppenhierarchie-extension-….zip` | Ein CT-Admin lädt sie einmal hoch (Kürzel `gruppenhierarchie`) |
+| **CT-Extension** (läuft direkt in CT) | `ct-gruppenhierarchie-extension-….zip` | Ein CT-Admin lädt sie einmal hoch (Kürzel `gruppenhierarchie1`) |
 | **Webseite** (alle Systeme) | https://tihohub.github.io/ctgruppenhierarchie/ | CORS-Freigabe durch einen CT-Admin |
 | **Desktop-App Windows** | `ct-gruppenhierarchie-windows-…-setup.exe` | – |
 | **Desktop-App Linux** | `….AppImage` oder `….deb` | – |
