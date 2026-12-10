@@ -10,7 +10,8 @@
 
 **Desktop-App Windows:** Das Programm ist nicht digital signiert (das würde Geld kosten). Beim ersten Start meldet Windows deshalb „Der Computer wurde durch Windows geschützt“. Auf **Weitere Informationen → Trotzdem ausführen** klicken. Die Desktop-App sucht selbst nach neuen Versionen und bietet sie zur Installation an (abschaltbar unter ⓘ Über). **Wechsel auf v1.0:** Wer v28 oder älter installiert hat, installiert v1.0 einmal von Hand (ggf. Hinweis auf „neuere Version“ bestätigen); danach laufen automatische Updates wieder.
 
-**CT-Extension:** In CT unter Admin-Einstellungen → Erweiterungen → „Erweiterung hinzufügen“ (bzw. Stift bei vorhandener Erweiterung), Kürzel genau `gruppenhierarchie`, ZIP hochladen (nicht entpacken). Anleitung im README.
+**CT-Extension:** In CT unter Admin-Einstellungen → Erweiterungen → „Erweiterung hinzufügen“ (bzw. Stift bei vorhandener Erweiterung), Kürzel genau `gruppenhierarchie1`, ZIP hochladen (nicht entpacken). Anleitung im README.
+**Neues Kürzel ab v1.3:** Bisher hieß das Kürzel `gruppenhierarchie`. Wer die Extension schon nutzt, legt sie einmal neu mit dem Kürzel `gruppenhierarchie1` an und löscht danach die alte Erweiterung (gewähltes Design bleibt erhalten).
 *Beta-Hinweis:* CT kennzeichnet Erweiterungen derzeit als Beta-Funktion ohne Support durch CT. Änderungen an CT können die Extension jederzeit beeinträchtigen; dann eine der anderen Varianten nutzen.
 
 **Python-Version:** ZIP entpacken, dann unter Windows Doppelklick auf `start_windows.bat`, unter macOS/Linux im Terminal `python3 ct_gruppenhierarchie.py`.
