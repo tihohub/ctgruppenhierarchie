@@ -617,6 +617,61 @@ test("Saison-Design: Bilder des Kirchenjahres nach Datum, hell und dunkel", asyn
   await page.close();
 });
 
+test("Meeresrauschen: nur mit Haken, nur im Sommer, ruht ohne Haken", async () => {
+  let $page;
+  async function pageAm(date, meer) {
+    const page = await browser.newPage();
+    page.errors = [];
+    page.on("pageerror", (e) => page.errors.push(e.message));
+    await page.clock.install({ time: new Date(date) });
+    await page.clock.resume();
+    await page.goto(APP);
+    await page.evaluate((meer) => {
+      localStorage.clear();
+      localStorage.setItem("ctg_welcome_v10", "1");
+      localStorage.setItem("ctg_season", "an");
+      if (meer) localStorage.setItem("ctg_meer", meer);
+    }, meer);
+    await page.reload();
+    await page.evaluate(() => document.getElementById("modal")?.classList.add("hidden"));
+    $page = page;
+    return page;
+  }
+  const ton = () => $page.evaluate(() => (typeof sea === "object" && sea ? sea.ctx.state : "keiner"));
+  const oeffne = async () => {
+    await $page.click("#settingsBtn");
+    await $page.waitForSelector("#seaSound", { state: "visible" });
+  };
+
+  // Sommer, Haken anfangs aus: kein Ton
+  let page = await pageAm("2027-07-20T10:00:00");
+  assert.equal(await page.isChecked("#seaSound"), false);
+  assert.equal(await ton(), "keiner");
+  // Haken an: Rauschen läuft und wird gemerkt
+  await oeffne();
+  await page.check("#seaSound");
+  await page.waitForFunction(() => sea && sea.ctx.state === "running");
+  assert.equal(await page.evaluate(() => localStorage.getItem("ctg_meer")), "an");
+  // Haken aus: Rauschen ruht
+  await page.uncheck("#seaSound");
+  await page.waitForFunction(() => sea.ctx.state === "suspended");
+  assert.equal(await page.evaluate(() => localStorage.getItem("ctg_meer")), "aus");
+  // Ohne Saison-Design ist der Haken gesperrt und es bleibt still
+  await page.check("#seaSound");
+  await page.waitForFunction(() => sea.ctx.state === "running");
+  await page.uncheck("#seasonOn");
+  await page.waitForFunction(() => sea.ctx.state === "suspended");
+  assert.equal(await page.isDisabled("#seaSound"), true);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+
+  // Außerhalb des Sommers bleibt es trotz Haken still
+  page = await pageAm("2027-10-05T10:00:00", "an");
+  assert.equal(await page.isChecked("#seaSound"), true);
+  assert.equal(await ton(), "keiner");
+  await page.close();
+});
+
 test("Lokaler Server lehnt Anfragen fremder Webseiten ab", async () => {
   const r = await fetch(APP + "ct", {
     method: "POST",
