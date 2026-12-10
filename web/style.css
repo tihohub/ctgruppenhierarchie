@@ -811,10 +811,12 @@ a {
   width: auto;
 }
 /* ---- Saison-Design (Einstellungen → Haken „Saison-Design“) ----
-   Advent: Adventskranz; nach Weihnachten: Rodelhang mit Schlitten. Jeweils in einer dunklen
-   Fassung (Nachthimmel, Gold) und einer hellen (Wintertag). data-season steht nur, solange
-   eine Saison läuft. Die Deko erzeugt app.js; Animationen ruhen bei „Bewegung reduzieren“. */
-:root[data-theme="dark"][data-season] {
+   Phasen des Kirchenjahres, je in einer hellen und einer dunklen Fassung. Advent (1–4 Kerzen)
+   und Winter: Adventskranz bzw. Rodelhang (Nachthimmel und Gold oder Wintertag). Alle übrigen
+   Phasen: Kopfzeilen-Bild aus saison-bilder.js (data-scene), die Grundfarben setzt app.js.
+   data-season steht nur, solange der Haken gesetzt ist. Animationen ruhen bei „Bewegung
+   reduzieren“. */
+:root[data-theme="dark"][data-season]:not([data-scene]) {
   color-scheme: dark;
   --b: #e2b14a;
   --link: #f5d78a;
@@ -857,10 +859,10 @@ a {
   --tip-bg: #0a1020;
   --tip-ink: #eef2fb;
 }
-:root[data-theme="dark"][data-season] .stem-title {
+:root[data-theme="dark"][data-season]:not([data-scene]) .stem-title {
   border: 1px solid #6b5426;
 }
-:root[data-theme="dark"][data-season] .stem-title a {
+:root[data-theme="dark"][data-season]:not([data-scene]) .stem-title a {
   color: #f5d78a;
 }
 .season-deco {
@@ -885,6 +887,43 @@ a {
 }
 :root[data-season="winter"] header {
   border-bottom: 0;
+}
+/* Kopfzeilen-Bild der übrigen Phasen */
+:root[data-scene] header {
+  min-height: 120px;
+  align-items: flex-start;
+  border-bottom: 0;
+}
+:root[data-scene] header > h1,
+:root[data-scene] header > .row {
+  position: relative;
+  z-index: 1;
+}
+:root[data-scene][data-theme="dark"] header h1 {
+  color: #fff;
+  text-shadow: 0 1px 3px #0008;
+}
+:root[data-scene][data-theme="light"] header h1 {
+  text-shadow: 0 1px 2px #fffa;
+}
+.season-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.season-scene svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Sommer: Wellen laufen in ruhigem Takt an den Strand */
+.season-scene .waves {
+  animation: ctgh-waves 5s ease-in-out infinite alternate;
+}
+@keyframes ctgh-waves {
+  to {
+    transform: translateX(-20px);
+  }
 }
 /* Sterne in der Kopfzeile */
 .season-stars {
@@ -1011,6 +1050,7 @@ a {
 }
 @media (prefers-reduced-motion: reduce) {
   .season-snow,
+  .season-scene .waves,
   .season-stars i,
   .season-wreath i.lit::before {
     animation: none;

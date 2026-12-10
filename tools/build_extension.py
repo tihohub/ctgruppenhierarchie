@@ -86,12 +86,13 @@ def main(version):
         sys.exit(f"Ungültige Version: {version!r} (erwartet z. B. v1.0)")
     web = {
         n: (ROOT / "web" / n).read_text(encoding="utf-8")
-        for n in ("index.html", "style.css", "ct-daten.js", "app.js")
+        for n in ("index.html", "style.css", "ct-daten.js", "saison-bilder.js", "app.js")
     }
 
-    # Programm: beide Skripte in einer Datei; die Element-ID „app“ umbenennen, damit sie nicht
+    # Programm: alle Skripte in einer Datei; die Element-ID „app“ umbenennen, damit sie nicht
     # mit IDs von CT zusammenstößt
-    js = (web["ct-daten.js"] + "\n" + web["app.js"]).replace("__CT_VERSION__", version)
+    js = "\n".join(web[n] for n in ("ct-daten.js", "saison-bilder.js", "app.js"))
+    js = js.replace("__CT_VERSION__", version)
     if js.count('$("app")') != 2:
         sys.exit('app.js hat nicht den erwarteten Aufbau ($("app"))')
     js = js.replace('$("app")', '$("ctgh-app")')

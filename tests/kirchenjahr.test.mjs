@@ -12,8 +12,13 @@ const teil = src.slice(
 );
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(teil + "\nthis.api = { ostersonntag, kirchenjahrFeste, seasonOf };", ctx);
-const { ostersonntag, kirchenjahrFeste, seasonOf } = ctx.api;
+vm.runInContext(
+  readFileSync("web/saison-bilder.js", "utf8") +
+    teil +
+    "\nthis.api = { ostersonntag, kirchenjahrFeste, seasonOf, saisonBild };",
+  ctx,
+);
+const { ostersonntag, kirchenjahrFeste, seasonOf, saisonBild } = ctx.api;
 
 const iso = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -169,4 +174,34 @@ test("4. Advent am 24.12.: Weihnachten mit vier Kerzen (2028, 2034, 2045)", () =
   }
   for (let y = 2026; y <= 2046; y++)
     if (![2028, 2034, 2045].includes(y)) assert.equal(am(`${y}-12-24`).lit, undefined, `${y}`);
+});
+
+test("Jede Phase außer Advent (1–4 Kerzen) und Winter hat ein Bild, hell und dunkel", () => {
+  const gesehen = new Set();
+  for (let y = 2026; y <= 2046; y++)
+    for (let d = new Date(y, 0, 1, 12); d.getFullYear() === y; d.setDate(d.getDate() + 1)) {
+      const s = seasonOf(d),
+        eigen = (s.season === "advent" && s.lit > 0) || s.season === "winter";
+      for (const dark of [false, true]) {
+        const b = saisonBild(s, dark);
+        if (eigen) {
+          assert.equal(b, null, `${iso(d)} zeichnet app.js selbst`);
+          continue;
+        }
+        assert.ok(b && b.svg.length > 500, `${iso(d)} ${s.season} ${s.station || ""}`);
+        assert.match(b.theme.bg, /^#[0-9a-f]{6}$/);
+        gesehen.add(`${s.station || s.season}:${dark}`);
+      }
+    }
+  assert.equal(gesehen.size, 2 * 16, [...gesehen].join(" "));
+});
+
+test("Bilder sind bei jedem Aufruf gleich und Heiligabend am 4. Advent rückt den Stern", () => {
+  const a = saisonBild({ season: "fruehling" }, false).svg.replace(/ctgh-sg\d+/g, ""),
+    b = saisonBild({ season: "fruehling" }, false).svg.replace(/ctgh-sg\d+/g, "");
+  assert.equal(a, b);
+  const w = saisonBild({ season: "weihnachten" }, true).svg,
+    w4 = saisonBild({ season: "weihnachten", lit: 4 }, true).svg;
+  assert.match(w, /M960 14L963 27/);
+  assert.match(w4, /M860 14L863 27/);
 });

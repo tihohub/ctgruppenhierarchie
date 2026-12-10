@@ -24,6 +24,7 @@ WEB_FILES = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/ct-daten.js": ("ct-daten.js", "text/javascript; charset=utf-8"),
+    "/saison-bilder.js": ("saison-bilder.js", "text/javascript; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
 }
 

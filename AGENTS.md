@@ -102,7 +102,8 @@ verständlich erklären. Sprache in Oberfläche, Doku und Kommunikation: Deutsch
 
 ## Aufbau des Repos
 - `web/` – Oberfläche: `index.html`, `style.css`, `app.js` (Anzeige und Bedienung),
-  `ct-daten.js` (Abruf aus CT und Datenaufbereitung – einzige Stelle dafür)
+  `ct-daten.js` (Abruf aus CT und Datenaufbereitung – einzige Stelle dafür),
+  `saison-bilder.js` (Kopfzeilen-Bilder des Saison-Designs je Phase des Kirchenjahres, hell und dunkel)
 - `python/ct_gruppenhierarchie.py` – schlanker lokaler Server: liefert `web/` aus, reicht
   Leseanfragen an CT weiter (Endpunkt `/ct`, nur GET), beendet sich automatisch, wenn
   kein Tab mehr offen ist
@@ -112,7 +113,7 @@ verständlich erklären. Sprache in Oberfläche, Doku und Kommunikation: Deutsch
   mitgeliefert und im README oben verlinkt. Bei Änderungen der Oberfläche ggf. nachziehen.
 - `tests/` – automatische Tests: `fake_ct.py` (Schein-CT-Server mit Testdaten) und
   `app.test.mjs` (Browser-Tests), `ct-daten.test.mjs` (Datenaufbereitung),
-  `webseite.test.mjs` (Webseiten-Variante ohne lokalen Server), `extension.test.mjs` (CT-Extension), `release.test.mjs` (Dateinamen und Update-Datei der Release-Pakete), `clickdummy.test.mjs` (Click-Dummy ohne Verbindung nach außen). Ausführen mit `npm install` und `npm test`.
+  `webseite.test.mjs` (Webseiten-Variante ohne lokalen Server), `kirchenjahr.test.mjs` (Phasen des Kirchenjahres 2026–2046 und ihre Bilder), `extension.test.mjs` (CT-Extension), `release.test.mjs` (Dateinamen und Update-Datei der Release-Pakete), `clickdummy.test.mjs` (Click-Dummy ohne Verbindung nach außen). Ausführen mit `npm install` und `npm test`.
 - `.github/workflows/` – GitHub Actions: `tests.yml` (bei jedem Pull Request),
   `release.yml` (per „Run workflow“ mit Versionsnummer oder bei Tag `v*`: Tests, Pakete
   bauen, Tag und Release anlegen)

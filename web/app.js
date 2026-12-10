@@ -1158,14 +1158,6 @@ function seasonOf(date = new Date()) {
 }
 // ---- Ende Kirchenjahr ----
 
-// ---- Saison-Design: Bilder der Phasen ----
-// Vorerst gibt es Bilder nur für Advent (Kranz) und Winter (Rodelhang); Weihnachten zeigt bis
-// zu seinem eigenen Bild den Rodelhang, die übrigen Phasen noch keine Deko.
-function seasonDecoOf(s) {
-  if (s.season === "advent" || s.season === "winter") return s;
-  if (s.season === "weihnachten") return { season: "winter" };
-  return null;
-}
 const SVG_NS = "http://www.w3.org/2000/svg";
 // Kinder auf dem Schlitten (eigene Zeichnung)
 const SLED = `<g class="sled">
@@ -1184,13 +1176,32 @@ const SLED = `<g class="sled">
 <path d="M36 48v7M56 48v7M76 48v7M92 48v6" stroke="#8a5a2b" stroke-width="3"/>
 <path d="M24 56h76q10 0 10-9q0-5-5-5" stroke="#5b3a1a" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>`;
 const HILL = "M0 22C200 0 360 8 520 26S900 58 1280 40";
-function seasonDeco(s) {
+// Saison-Deko: Advent (1–4 Kerzen) und Winter zeichnet diese Datei selbst (Sterne, Kranz,
+// Rodelhang, Schneefall); alle übrigen Phasen bekommen ein Kopfzeilen-Bild aus saison-bilder.js.
+function seasonDeco(s, bild) {
   document.querySelectorAll(".season-deco").forEach((e) => e.remove());
   if (!s) return;
   const root = document.getElementById("ctgh") || document.body,
     header = document.querySelector("header"),
     calm = matchMedia("(prefers-reduced-motion: reduce)").matches,
-    el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls });
+    el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls }),
+    wreath = (lit, label) => {
+      const w = el("div", "season-deco season-wreath"),
+        c = el("div", "candles");
+      w.title = label;
+      w.append(Object.assign(el("span", ""), { textContent: label }), c);
+      for (let i = 0; i < 4; i++) c.append(el("i", i < lit ? "lit" : ""));
+      header.querySelector(".row").prepend(w);
+    };
+  if (bild) {
+    const sc = el("div", "season-deco season-scene");
+    sc.innerHTML = `<svg viewBox="0 0 1280 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${bild.svg}</svg>`;
+    header.prepend(sc);
+    // Advent ohne Kerze; Heiligabend am 4. Advent zusätzlich mit vier Kerzen
+    if (s.season === "advent") wreath(0, "Bald ist Advent");
+    if (s.season === "weihnachten" && s.lit === 4) wreath(4, "4. Advent");
+    return;
+  }
   // Sterne in der Kopfzeile
   const stars = el("div", "season-deco season-stars");
   for (let i = 0; i < 30; i++) {
@@ -1201,14 +1212,8 @@ function seasonDeco(s) {
     stars.append(st);
   }
   header.prepend(stars);
-  if (s.season === "advent") {
-    const w = el("div", "season-deco season-wreath"),
-      c = el("div", "candles");
-    w.title = s.lit ? s.lit + ". Advent" : "Bald ist Advent";
-    w.append(Object.assign(el("span", ""), { textContent: w.title }), c);
-    for (let i = 0; i < 4; i++) c.append(el("i", i < s.lit ? "lit" : ""));
-    header.querySelector(".row").prepend(w);
-  } else {
+  if (s.season === "advent") wreath(s.lit, s.lit + ". Advent");
+  else {
     // Rodelhang mit Tannen; die Kinder fahren alle 14 Sekunden den Hang hinunter
     const land = el("div", "season-deco season-land"),
       trees = [90, 130, 160, 1040, 1080, 1200]
@@ -1287,21 +1292,45 @@ function ctDark() {
   return b.contains("dark") || (!b.contains("light") && darkMQ.matches);
 }
 let decoKey = "";
+// Farben der Oberfläche passend zum Kopfzeilen-Bild (nur die Grundfarben; der Rest bleibt
+// beim normalen Hell oder Dunkel)
+const SCENE_VARS = {
+  bg: ["--bg", "--area"],
+  surface: ["--surface", "--vcard"],
+  line: ["--line"],
+  ink: ["--ink"],
+  mut: ["--mut"],
+  acc: ["--b"],
+  accInk: ["--on-b"],
+  btnBg: ["--btn-bg"],
+  btnLine: ["--btn-line"],
+  btnInk: ["--btn-ink"],
+};
+function sceneColors(root, theme) {
+  for (const [k, vars] of Object.entries(SCENE_VARS))
+    for (const v of vars)
+      if (theme) root.style.setProperty(v, theme[k]);
+      else root.style.removeProperty(v);
+}
 function applyDesign(printing) {
   const d = designChoice(),
     dark =
       !printing &&
       (EXT_DESIGN ? ctDark() : d === "dark" || (d === "auto" && darkMQ.matches)),
-    s = !printing && seasonMem ? seasonDecoOf(seasonOf()) : null,
+    s = !printing && seasonMem ? seasonOf() : null,
+    bild = s ? saisonBild(s, dark) : null,
     root = document.getElementById("ctgh") || document.documentElement;
   root.dataset.theme = dark ? "dark" : "light";
   if (s) root.dataset.season = s.season;
   else delete root.dataset.season;
-  // Deko nur neu aufbauen, wenn sich Saison oder Kerzenzahl ändert (nicht beim Drucken)
-  const key = s ? s.season + (s.lit || "") : "";
+  if (bild) root.dataset.scene = s.station || s.season;
+  else delete root.dataset.scene;
+  sceneColors(root, bild && bild.theme);
+  // Deko nur neu aufbauen, wenn sich Phase, Kerzenzahl oder Hell/Dunkel ändert (nicht beim Drucken)
+  const key = s ? [s.season, s.lit, s.station, bild && dark].join() : "";
   if (!printing && key !== decoKey) {
     decoKey = key;
-    seasonDeco(s);
+    seasonDeco(s, bild);
   }
   $("design").value = d;
   $("seasonOn").checked = seasonMem;
