@@ -534,7 +534,17 @@ test("Saison-Design: Adventskranz nach Datum, Rodelhang nach Weihnachten, hell u
   assert.deepEqual(page.errors, []);
   await page.close();
 
-  // Restliches Jahr: normales Design ohne Deko
+  // Advent ohne Kerze: ab dem Montag nach dem Volkstrauertag (2026: 16.11.)
+  page = await seasonPage("2026-11-20T10:00:00");
+  i = await info(page);
+  assert.equal(i.season, "advent");
+  assert.equal(i.candles, 4);
+  assert.equal(i.lit, 0);
+  assert.equal(i.label, "Bald ist Advent");
+  assert.deepEqual(page.errors, []);
+  await page.close();
+
+  // Phasen ohne eigenes Bild: normales Design ohne Deko
   page = await seasonPage("2027-06-15T10:00:00");
   i = await info(page);
   assert.equal(i.theme, "dark");
