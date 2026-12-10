@@ -142,7 +142,7 @@ test("Extension: dunkles Design färbt nur den App-Bereich, CT bleibt unverände
   const { page, errors } = await openExtension();
   await page.locator("#ctgh-app:not(.hidden)").waitFor();
   await page.click("#settingsBtn");
-  assert.equal(await page.locator("#design").isVisible(), true);
+  assert.equal(await page.locator("#seasonOn").isVisible(), true);
   assert.equal(await page.locator("#connect").isVisible(), false);
   assert.equal(await page.locator("#base").isVisible(), false);
   await ctModus(page, "dark");
@@ -160,14 +160,16 @@ test("Extension: dunkles Design färbt nur den App-Bereich, CT bleibt unverände
   assert.deepEqual(errors, []);
 });
 
-test("Extension: Auswahl „Design“ bietet nur „Wie in CT“ und „Saison“", async () => {
+test("Extension: nur der Haken „Saison-Design“, Hell/Dunkel kommt aus CT", async () => {
   const { page } = await openExtension();
-  await page.evaluate(() => localStorage.setItem("ctg_design", "dark")); // alte Wahl aus v1.2
+  await page.evaluate(() => localStorage.setItem("ctg_design", "season")); // alte Wahl aus v1.2
   await page.reload();
   await page.locator("#ctgh-app:not(.hidden)").waitFor();
-  const opts = await page.$$eval("#design option", (o) => o.map((x) => x.value));
-  assert.deepEqual(opts, ["ct", "season"]);
-  assert.equal(await page.inputValue("#design"), "ct", "alte Wahl Hell/Dunkel wird zu „Wie in CT“");
+  await page.click("#settingsBtn");
+  assert.equal(await page.locator("#design").isVisible(), false, "keine Auswahl Hell/Dunkel");
+  assert.equal(await page.locator("#designCt").isVisible(), true);
+  assert.equal(await page.locator("#seasonOn").isVisible(), true);
+  assert.equal(await page.isChecked("#seasonOn"), true, "alte Wahl „Saison“ wird zu Haken an");
   await erwarteTheme(page, "light", "CT steht auf Hell");
 });
 
@@ -215,22 +217,30 @@ test("Extension: Saison-Deko bleibt im App-Bereich", async () => {
   await page.reload();
   await page.locator("#ctgh-app:not(.hidden)").waitFor();
   await page.click("#settingsBtn");
-  await page.selectOption("#design", "season");
+  await page.check("#seasonOn");
   const r = await page.evaluate(() => {
     const snow = document.querySelector(".season-snow");
     return {
       theme: document.getElementById("ctgh").dataset.theme,
+      season: document.getElementById("ctgh").dataset.season,
       inApp: !!snow && document.getElementById("ctgh").contains(snow),
       pos: getComputedStyle(snow).position,
       wreath: !!document.querySelector("#ctgh header .season-wreath"),
       body: getComputedStyle(document.body).backgroundColor,
     };
   });
-  assert.equal(r.theme, "season");
+  assert.equal(r.theme, "light", "Saison in der hellen Fassung, weil CT auf Hell steht");
+  assert.equal(r.season, "advent");
   assert.ok(r.inApp, "Schnee liegt im App-Bereich");
   assert.equal(r.pos, "absolute", "Schnee nur über dem App-Bereich, nicht über CT");
   assert.ok(r.wreath);
   assert.equal(r.body, "rgba(0, 0, 0, 0)", "CT-Seitenhintergrund unverändert");
+  await ctModus(page, "dark");
+  await erwarteTheme(page, "dark", "Saison wechselt mit CT in die dunkle Fassung");
+  assert.equal(
+    await page.evaluate(() => getComputedStyle(document.getElementById("ctgh")).backgroundColor),
+    "rgb(15, 24, 48)",
+  );
   assert.deepEqual(errors, []);
 });
 
