@@ -626,6 +626,10 @@ select {
   background: #ffd33d;
   color: #17202a;
 }
+/* Eigene Linkfarbe, damit in der Extension nicht CTs Linkfarbe durchschlägt */
+a {
+  color: var(--link);
+}
 .legal-links {
   display: flex;
   gap: 12px;

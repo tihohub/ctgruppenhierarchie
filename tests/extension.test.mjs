@@ -116,6 +116,28 @@ test("Gestaltung der App verändert die CT-Seite nicht", async () => {
   assert.equal(ct.bodyMargin, "8px", "CT-Seitenrand unverändert");
 });
 
+// CT setzt Hell/Dunkel als Klasse am <body> und merkt sich die Wahl unter „theme“
+// (light, dark oder system). So schaltet der Test „in CT“ um:
+async function ctModus(page, theme) {
+  await page.evaluate((t) => {
+    localStorage.setItem("theme", t);
+    const dark =
+      t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.body.classList.toggle("dark", dark);
+    document.body.classList.toggle("light", !dark);
+  }, theme);
+}
+const appTheme = (page) => page.evaluate(() => document.getElementById("ctgh").dataset.theme);
+// wartet kurz, bis die App nachgezogen hat (Wechsel kommen als Ereignis)
+async function erwarteTheme(page, theme, msg) {
+  await page
+    .waitForFunction((t) => document.getElementById("ctgh").dataset.theme === t, theme, {
+      timeout: 2000,
+    })
+    .catch(() => {});
+  assert.equal(await appTheme(page), theme, msg);
+}
+
 test("Extension: dunkles Design färbt nur den App-Bereich, CT bleibt unverändert", async () => {
   const { page, errors } = await openExtension();
   await page.locator("#ctgh-app:not(.hidden)").waitFor();
@@ -123,7 +145,8 @@ test("Extension: dunkles Design färbt nur den App-Bereich, CT bleibt unverände
   assert.equal(await page.locator("#design").isVisible(), true);
   assert.equal(await page.locator("#connect").isVisible(), false);
   assert.equal(await page.locator("#base").isVisible(), false);
-  await page.selectOption("#design", "dark");
+  await ctModus(page, "dark");
+  await erwarteTheme(page, "dark");
   const farben = await page.evaluate(() => ({
     app: getComputedStyle(document.getElementById("ctgh")).backgroundColor,
     theme: document.getElementById("ctgh").dataset.theme,
@@ -135,6 +158,54 @@ test("Extension: dunkles Design färbt nur den App-Bereich, CT bleibt unverände
   assert.equal(farben.html, undefined, "Design-Kennzeichen nur am App-Bereich");
   assert.equal(farben.body, "rgba(0, 0, 0, 0)", "CT-Seitenhintergrund unverändert");
   assert.deepEqual(errors, []);
+});
+
+test("Extension: Auswahl „Design“ bietet nur „Wie in CT“ und „Saison“", async () => {
+  const { page } = await openExtension();
+  await page.evaluate(() => localStorage.setItem("ctg_design", "dark")); // alte Wahl aus v1.2
+  await page.reload();
+  await page.locator("#ctgh-app:not(.hidden)").waitFor();
+  const opts = await page.$$eval("#design option", (o) => o.map((x) => x.value));
+  assert.deepEqual(opts, ["ct", "season"]);
+  assert.equal(await page.inputValue("#design"), "ct", "alte Wahl Hell/Dunkel wird zu „Wie in CT“");
+  await erwarteTheme(page, "light", "CT steht auf Hell");
+});
+
+test("Extension folgt CT: Hell, Dunkel und Systemeinstellung, ohne Neuladen", async () => {
+  const { page, errors } = await openExtension();
+  await page.locator("#ctgh-app:not(.hidden)").waitFor();
+  await ctModus(page, "dark");
+  await erwarteTheme(page, "dark");
+  await ctModus(page, "light");
+  await erwarteTheme(page, "light");
+  // Systemeinstellung: auch ein späterer Wechsel des Betriebssystems wirkt sofort
+  await page.emulateMedia({ colorScheme: "light" });
+  await ctModus(page, "system");
+  await erwarteTheme(page, "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await erwarteTheme(page, "dark", "CT zieht hier nicht nach, die App schon");
+  // nach dem Neuladen gilt die in CT gemerkte Wahl
+  await page.emulateMedia({ colorScheme: "light" });
+  await ctModus(page, "dark");
+  await page.reload();
+  await page.locator("#ctgh-app:not(.hidden)").waitFor();
+  await erwarteTheme(page, "dark");
+  assert.deepEqual(errors, []);
+});
+
+test("Extension: CTs Linkfarbe schlägt nicht in die App durch", async () => {
+  const { page } = await openExtension();
+  await page.locator("#ctgh-app:not(.hidden)").waitFor();
+  const farbe = () =>
+    page.evaluate(() => getComputedStyle(document.querySelector("#ctgh .footer a")).color);
+  assert.equal(await farbe(), "rgb(9, 105, 218)", "Hell: eigene Linkfarbe statt CT-Blau");
+  await ctModus(page, "dark");
+  await erwarteTheme(page, "dark");
+  assert.equal(
+    await farbe(),
+    "rgb(83, 155, 245)",
+    "Dunkel: eigene Linkfarbe statt CTs hellem Blau",
+  );
 });
 
 test("Extension: Saison-Deko bleibt im App-Bereich", async () => {

@@ -1162,9 +1162,15 @@ function seasonDeco(s) {
 // ---- Design: Hell, Dunkel, Automatisch (wie das Betriebssystem) oder Saison ----
 // Die Wahl wird nur im Browser gespeichert. In der CT-Extension gilt sie nur für den
 // App-Bereich (#ctgh), CT selbst bleibt unverändert. Gedruckt wird immer hell.
-const DESIGNS = ["light", "dark", "auto", "season"],
+// In der Extension kommt Hell oder Dunkel immer aus CT („Wie in CT“); wählbar ist dort nur,
+// ob zusätzlich das Saison-Design gezeigt wird.
+const EXT_DESIGN = CT_MODE === "extension",
+  DESIGNS = EXT_DESIGN ? ["ct", "season"] : ["light", "dark", "auto", "season"],
   darkMQ = matchMedia("(prefers-color-scheme: dark)");
-let designMem = "light";
+if (EXT_DESIGN)
+  $("design").innerHTML =
+    '<option value="ct">Wie in CT (hell oder dunkel)</option><option value="season">Saison (Advent und Winter)</option>';
+let designMem = DESIGNS[0];
 function designChoice() {
   try {
     const d = localStorage.getItem("ctg_design");
@@ -1174,10 +1180,28 @@ function designChoice() {
   }
   return designMem;
 }
+// Hell oder dunkel laut CT. Beobachtet am 10.12.2026 im Programmcode von CT (nicht offiziell
+// dokumentiert): CT merkt sich die Wahl pro Browser unter „theme“ (light, dark oder system) und
+// setzt am <body> die Klasse „light“ oder „dark“. Bei „system“ prüft CT das Betriebssystem nur
+// beim Laden und Umschalten; deshalb verfolgen wir es in diesem Fall selbst.
+function ctDark() {
+  let t = null;
+  try {
+    t = localStorage.getItem("theme");
+  } catch {
+    // ohne Zugriff auf den Speicher zählt die Klasse am <body>
+  }
+  // CT schreibt beim Umschalten zuerst „theme“ und setzt danach die Klasse
+  if (t === "dark" || t === "light") return t === "dark";
+  if (t === "system") return darkMQ.matches;
+  const b = document.body.classList;
+  return b.contains("dark") || (!b.contains("light") && darkMQ.matches);
+}
 let decoKey = "";
 function applyDesign(printing) {
   const d = designChoice(),
-    dark = !printing && (d === "dark" || (d === "auto" && darkMQ.matches)),
+    dark =
+      !printing && (d === "dark" || (d === "auto" && darkMQ.matches) || (d === "ct" && ctDark())),
     s = !printing && d === "season" ? seasonOf() : null,
     root = document.getElementById("ctgh") || document.documentElement;
   root.dataset.theme = s ? "season" : dark ? "dark" : "light";
@@ -1192,7 +1216,7 @@ function applyDesign(printing) {
   $("design").value = d;
 }
 $("design").onchange = () => {
-  designMem = DESIGNS.includes($("design").value) ? $("design").value : "light";
+  designMem = DESIGNS.includes($("design").value) ? $("design").value : DESIGNS[0];
   try {
     localStorage.setItem("ctg_design", designMem);
   } catch {
@@ -1201,6 +1225,14 @@ $("design").onchange = () => {
   applyDesign();
 };
 darkMQ.addEventListener("change", () => applyDesign());
+if (EXT_DESIGN) {
+  // Schaltet man in CT um, ändert CT die Klasse am <body>: sofort mitwechseln
+  new MutationObserver(() => applyDesign()).observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  addEventListener("storage", (e) => e.key === "theme" && applyDesign());
+}
 addEventListener("beforeprint", () => applyDesign(true));
 addEventListener("afterprint", () => applyDesign());
 setInterval(() => applyDesign(), 3600e3); // Saison und Adventskerzen wechseln mit dem Datum
