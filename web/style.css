@@ -916,6 +916,28 @@ a {
   width: 100%;
   height: 100%;
 }
+/* Haken „Meeresrauschen“ in der Kopfzeile, nur beim Sommer-Bild */
+.sea-toggle {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--btn-line);
+  border-radius: 6px;
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sea-toggle input {
+  width: auto;
+  margin: 0;
+}
+:root[data-scene="sommer"] .sea-toggle {
+  display: flex;
+}
 /* Sommer: Wellen laufen in ruhigem Takt an den Strand */
 .season-scene .waves {
   animation: ctgh-waves 5s ease-in-out infinite alternate;

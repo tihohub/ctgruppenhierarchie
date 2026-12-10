@@ -1292,6 +1292,65 @@ function ctDark() {
   return b.contains("dark") || (!b.contains("light") && darkMQ.matches);
 }
 let decoKey = "";
+// ---- Meeresrauschen (Haken in der Kopfzeile, nur beim Sommer-Bild sichtbar, anfangs aus) ----
+// Der Ton entsteht im Browser selbst (Web Audio): gefiltertes Rauschen, dessen Lautstärke und
+// Klangfarbe in langsamen Wellen an- und abschwillt. Keine Tondatei, kein fremder Server.
+// Browser spielen Ton erst nach einer Bedienung der Seite; bis dahin wartet das Rauschen auf
+// den ersten Klick oder Tastendruck. In einem verborgenen Tab ruht es.
+let seaMem = store(true, "ctg_meer") === "an",
+  seaWant = false,
+  sea = null;
+function meer(on) {
+  seaWant = on;
+  if (!on) {
+    if (sea) sea.ctx.suspend();
+    return;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!sea) {
+    const ctx = new AC(),
+      len = ctx.sampleRate * 4,
+      buf = ctx.createBuffer(1, len, ctx.sampleRate),
+      data = buf.getChannelData(0);
+    // braunes Rauschen (tief, weich), Anfang und Ende passen nahtlos aneinander
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+      data[i] = last * 3.5;
+    }
+    for (let i = 0; i < 2000; i++) {
+      const k = i / 2000;
+      data[len - 2000 + i] = data[len - 2000 + i] * (1 - k) + data[i] * k;
+    }
+    const src = Object.assign(ctx.createBufferSource(), { buffer: buf, loop: true }),
+      filter = Object.assign(ctx.createBiquadFilter(), { type: "lowpass" }),
+      gain = ctx.createGain(),
+      wave = Object.assign(ctx.createOscillator(), { type: "sine" }),
+      waveGain = ctx.createGain(),
+      waveFilter = ctx.createGain();
+    filter.frequency.value = 500;
+    gain.gain.value = 0.25;
+    wave.frequency.value = 1 / 7; // eine Welle etwa alle 7 Sekunden
+    waveGain.gain.value = 0.18;
+    waveFilter.gain.value = 350;
+    wave.connect(waveGain).connect(gain.gain);
+    wave.connect(waveFilter).connect(filter.frequency);
+    src.connect(filter).connect(gain).connect(ctx.destination);
+    src.start();
+    wave.start();
+    sea = { ctx };
+  }
+  if (!document.hidden) sea.ctx.resume();
+}
+const seaWake = () => seaWant && sea && !document.hidden && sea.ctx.resume();
+addEventListener("pointerdown", seaWake);
+addEventListener("keydown", seaWake);
+document.addEventListener("visibilitychange", () => {
+  if (!sea) return;
+  if (document.hidden) sea.ctx.suspend();
+  else seaWake();
+});
 // Farben der Oberfläche passend zum Kopfzeilen-Bild (nur die Grundfarben; der Rest bleibt
 // beim normalen Hell oder Dunkel)
 const SCENE_VARS = {
@@ -1334,6 +1393,8 @@ function applyDesign(printing) {
   }
   $("design").value = d;
   $("seasonOn").checked = seasonMem;
+  $("seaSound").checked = seaMem;
+  meer(!printing && seaMem && s?.season === "sommer");
 }
 $("design").onchange = () => {
   designMem = DESIGNS.includes($("design").value) ? $("design").value : "light";
@@ -1343,6 +1404,11 @@ $("design").onchange = () => {
 $("seasonOn").onchange = () => {
   seasonMem = $("seasonOn").checked;
   store(false, "ctg_season", seasonMem ? "an" : "aus");
+  applyDesign();
+};
+$("seaSound").onchange = () => {
+  seaMem = $("seaSound").checked;
+  store(false, "ctg_meer", seaMem ? "an" : "aus");
   applyDesign();
 };
 darkMQ.addEventListener("change", () => applyDesign());
