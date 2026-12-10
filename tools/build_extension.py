@@ -19,13 +19,13 @@ Ergebnis: dist/extension/ (entpackt) und dist/ct-gruppenhierarchie-extension-1.0
 Testversion (nicht für Nutzer, nur zum Ausprobieren der Entwicklung in CT):
   python3 tools/build_extension.py v2.0-test.abc1234 --kuerzel gruppenhierarchietest
 Die Testversion wird in CT als ZWEITE Erweiterung mit diesem Kürzel hochgeladen; die echte
-Erweiterung (Kürzel „gruppenhierarchie“) bleibt davon unberührt.
+Erweiterung (Kürzel „gruppenhierarchie2“) bleibt davon unberührt.
 """
 import re, shutil, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-KUERZEL = "gruppenhierarchie"  # muss in CT beim Anlegen der Erweiterung genau so eingetragen werden
+KUERZEL = "gruppenhierarchie2"  # 2.x (1.x nutzt gruppenhierarchie1); muss in CT beim Anlegen der Erweiterung genau so eingetragen werden
 TEST_KUERZEL = "gruppenhierarchietest"  # Kürzel der Testversion (zweite Erweiterung in CT)
 BASE = f"/ccm/{KUERZEL}/assets/"
 SCOPE = "#ctgh"

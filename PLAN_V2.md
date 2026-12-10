@@ -89,7 +89,7 @@ der Instanz selbst (`/api`) war aus der Entwicklungsumgebung nicht erreichbar.
   gültig ist: dann mit `GET /whoami` unterscheiden.
 
 **Datenablage für Extensions (gemeinsame Filter)**
-- `GET /custommodules` (Modul über `shorty` = Kürzel `gruppenhierarchie` finden; Abruf über
+- `GET /custommodules` (Modul über `shorty` = Kürzel `gruppenhierarchie2` finden; Abruf über
   das Kürzel direkt liefert 400, also über die ID)
 - Bereich: `POST /custommodules/{modulId}/customdatacategories` mit `customModuleId`,
   `name`, `shorty` (max. 50 Zeichen), `description`
