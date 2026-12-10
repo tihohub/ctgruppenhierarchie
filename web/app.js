@@ -1068,20 +1068,103 @@ function idleCheck() {
 }
 setInterval(idleCheck, 5000);
 
-// ---- Saison-Design: Advent (Kranz) und Winter (Rodelhang) ----
-// Rein nach dem Datum dieses Rechners. Advent: 1. Advent bis 24.12.; Winter: 25.12. bis Ende
-// Februar; im restlichen Jahr gilt vorerst das normale Design ohne Deko.
-function seasonOf(d = new Date()) {
-  const y = d.getFullYear(),
-    m = d.getMonth(),
-    day = new Date(y, m, d.getDate());
-  if (m <= 1 || (m === 11 && d.getDate() >= 25)) return { season: "winter" };
-  // 4. Advent: letzter Sonntag vor dem 25.12.; die drei davor im Wochenabstand
-  const xmas = new Date(y, 11, 25),
-    fourth = new Date(y, 11, 25 - (xmas.getDay() || 7));
+// ---- Kirchenjahr: Phasen des Saison-Designs (Kirchenjahr vor Jahreszeit) ----
+// Rein nach dem Datum dieses Rechners, ohne Uhrzeit. Bewegliche Feste nach der Gaußschen
+// Osterformel (gregorianisch); geprüft für 2026–2046 in tests/kirchenjahr.test.mjs.
+// Ablauf (festgelegt vom Inhaber am 10.12.2026):
+//   Weihnachten 24.12.–6.1. · Winter 7.1. bis vor Aschermittwoch · Ostern ab Aschermittwoch
+//   (Passionszeit) bis vor Pfingsten, mit Stationen · Pfingsten So–Mo · Frühling bis 20.6. ·
+//   Sommer 21.6.–31.8. · Spätsommer ab 1.9. bis vor Erntedank · Erntedank (1. So. im Oktober)
+//   bis 14.10. · Reformation 15.10.–31.10. · Spätherbst bis Volkstrauertag · Advent ohne Kerze
+//   ab dem Montag danach, Advent 1–4 bis 23.12. Fällt der 4. Advent auf den 24.12., zeigt
+//   Weihnachten an diesem Tag zusätzlich vier Kerzen (lit: 4).
+function ostersonntag(y) {
+  const a = y % 19,
+    b = Math.floor(y / 100),
+    c = y % 100,
+    d = Math.floor(b / 4),
+    e = b % 4,
+    f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30,
+    i = Math.floor(c / 4),
+    k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7,
+    m = Math.floor((a + 11 * h + 22 * l) / 451),
+    n = h + l - 7 * m + 114;
+  return new Date(y, Math.floor(n / 31) - 1, (n % 31) + 1);
+}
+function kirchenjahrFeste(y) {
+  const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n),
+    o = ostersonntag(y),
+    xmas = new Date(y, 11, 25),
+    advent1 = plus(xmas, -(xmas.getDay() || 7) - 21), // 4. Sonntag vor dem 25.12.
+    okt1 = new Date(y, 9, 1);
+  return {
+    aschermittwoch: plus(o, -46),
+    palmsonntag: plus(o, -7),
+    gruendonnerstag: plus(o, -3),
+    karfreitag: plus(o, -2),
+    karsamstag: plus(o, -1),
+    ostersonntag: o,
+    himmelfahrt: plus(o, 39),
+    pfingstsonntag: plus(o, 49),
+    pfingstmontag: plus(o, 50),
+    erntedank: plus(okt1, (7 - okt1.getDay()) % 7), // 1. Sonntag im Oktober
+    volkstrauertag: plus(advent1, -14),
+    adventBeginn: plus(advent1, -13),
+    advent1,
+  };
+}
+// Liefert { season, lit?, station? } für ein Datum
+function seasonOf(date = new Date()) {
+  const y = date.getFullYear(),
+    t = new Date(y, date.getMonth(), date.getDate()),
+    D = (m, d) => new Date(y, m - 1, d),
+    f = kirchenjahrFeste(y);
+  if (t <= D(1, 6)) return { season: "weihnachten" };
+  if (t < f.aschermittwoch) return { season: "winter" };
+  if (t < f.pfingstsonntag) {
+    const station =
+      t < f.palmsonntag
+        ? "passion"
+        : t < f.gruendonnerstag
+          ? "palmsonntag"
+          : t < f.karfreitag
+            ? "gruendonnerstag"
+            : t < f.karsamstag
+              ? "karfreitag"
+              : t < f.ostersonntag
+                ? "karsamstag"
+                : t < f.himmelfahrt
+                  ? "auferstehung"
+                  : "himmelfahrt";
+    return { season: "ostern", station };
+  }
+  if (t <= f.pfingstmontag) return { season: "pfingsten" };
+  if (t <= D(6, 20)) return { season: "fruehling" };
+  if (t <= D(8, 31)) return { season: "sommer" };
+  if (t < f.erntedank) return { season: "spaetsommer" };
+  if (t <= D(10, 14)) return { season: "erntedank" };
+  if (t <= D(10, 31)) return { season: "reformation" };
+  if (t < f.adventBeginn) return { season: "spaetherbst" };
   let lit = 0;
-  for (let k = 3; k >= 0; k--) if (day >= new Date(y, 11, fourth.getDate() - 7 * k)) lit++;
-  return lit ? { season: "advent", lit } : null;
+  for (let k = 0; k < 4; k++)
+    if (t >= new Date(y, f.advent1.getMonth(), f.advent1.getDate() + 7 * k)) lit++;
+  if (t <= D(12, 23)) return { season: "advent", lit };
+  return t.getTime() === D(12, 24).getTime() && t.getDay() === 0
+    ? { season: "weihnachten", lit: 4 }
+    : { season: "weihnachten" };
+}
+// ---- Ende Kirchenjahr ----
+
+// ---- Saison-Design: Bilder der Phasen ----
+// Vorerst gibt es Bilder nur für Advent (Kranz) und Winter (Rodelhang); Weihnachten zeigt bis
+// zu seinem eigenen Bild den Rodelhang, die übrigen Phasen noch keine Deko.
+function seasonDecoOf(s) {
+  if (s.season === "advent" || s.season === "winter") return s;
+  if (s.season === "weihnachten") return { season: "winter" };
+  return null;
 }
 const SVG_NS = "http://www.w3.org/2000/svg";
 // Kinder auf dem Schlitten (eigene Zeichnung)
@@ -1121,8 +1204,8 @@ function seasonDeco(s) {
   if (s.season === "advent") {
     const w = el("div", "season-deco season-wreath"),
       c = el("div", "candles");
-    w.title = s.lit + ". Advent";
-    w.append(Object.assign(el("span", ""), { textContent: s.lit + ". Advent" }), c);
+    w.title = s.lit ? s.lit + ". Advent" : "Bald ist Advent";
+    w.append(Object.assign(el("span", ""), { textContent: w.title }), c);
     for (let i = 0; i < 4; i++) c.append(el("i", i < s.lit ? "lit" : ""));
     header.querySelector(".row").prepend(w);
   } else {
@@ -1209,7 +1292,7 @@ function applyDesign(printing) {
     dark =
       !printing &&
       (EXT_DESIGN ? ctDark() : d === "dark" || (d === "auto" && darkMQ.matches)),
-    s = !printing && seasonMem ? seasonOf() : null,
+    s = !printing && seasonMem ? seasonDecoOf(seasonOf()) : null,
     root = document.getElementById("ctgh") || document.documentElement;
   root.dataset.theme = dark ? "dark" : "light";
   if (s) root.dataset.season = s.season;
