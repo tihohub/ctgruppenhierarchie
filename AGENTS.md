@@ -39,18 +39,11 @@ verständlich erklären. Sprache in Oberfläche, Doku und Kommunikation: Deutsch
 - Alle Varianten werden immer gemeinsam mit derselben Versionsnummer gebaut. Der Release-Text
   sagt, wen ein Update betrifft und ob es optional ist.
 
-### Zwei Entwicklungslinien
-- `main` = Version 1.x (nur lesend, stabil): Fehlerbehebungen und kleine Verbesserungen.
-  Releases `v1.Y` kommen von `main`.
-- Branch `v2` = Version 2.0 (schreibend): große neue Funktionen, Pull Requests gegen `v2`.
-  Änderungen aus `main` werden regelmäßig nach `v2` übernommen.
-- Testversionen der 2.0 sollen als Vorab-Release erscheinen (z. B. `v2.0-beta1`), die die
-  Desktop-App nicht automatisch holt. Der Release-Ablauf kann das noch nicht; er wird vor
-  der ersten Testversion angepasst.
-- Bevor in `v2` geschrieben wird, werden die Grundsätze für das Schreiben gesondert mit dem
-  Inhaber besprochen. Bis dahin gelten die festen Grundsätze unten (nur lesend) für beide
-  Linien.
-- Ist 2.0 fertig, wird `v2` nach `main` übernommen; `main` ist ab dann 2.x.
+### Nur Version 1.x in diesem Repo
+- Dieses öffentliche Repo enthält nur Version 1.x (nur lesend, stabil): Fehlerbehebungen und
+  kleine Verbesserungen. Releases `v1.Y` kommen von `main`.
+- Version 2.x (schreibend) wird seit 11.12.2026 nicht mehr hier entwickelt und hier **nie**
+  veröffentlicht. Keine Pull Requests, Branches oder Inhalte der 2.x in diesem Repo anlegen.
 - Die Versionsnummer steht nicht fest im Code. Sie wird beim Release-Build aus dem
   Tag eingesetzt. Ohne Release zeigt die App „Entwicklungsversion“.
 - Fertige Programme (EXE, ZIP usw.) werden **nie** ins Repo eingecheckt. Sie werden
@@ -120,7 +113,7 @@ verständlich erklären. Sprache in Oberfläche, Doku und Kommunikation: Deutsch
 - `.github/workflows/webseite.yml` – „Webseite veröffentlichen“ per Knopf: veröffentlicht die
   Webseite für eine bestehende Version neu (z. B. wenn dieser Schritt im Release scheiterte)
 - `tools/release_check.py` – Sicherung im Release-Ablauf: nur Versionen `v1.x` aus dem Stand
-  von `main` werden veröffentlicht (2.0 noch nicht)
+  von `main` werden veröffentlicht
 - `tools/build_python.py` – baut das Python-Paket (eine Datei mit eingebetteter Oberfläche)
 - `tools/build_web.py` – baut die Webseite für GitHub Pages (Job `webseite` in `release.yml`)
 - `tools/build_extension.py` – baut das ZIP der CT-Extension. CT übernimmt nur den INHALT der

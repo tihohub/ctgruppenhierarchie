@@ -2,7 +2,7 @@
 # Start entweder per Knopf (Actions → Release → „Run workflow“, Versionsnummer eingeben)
 # oder durch Setzen eines Tags (z. B. v1.1).
 # Sicherung: Nur Versionen 1.x aus dem Stand von main werden veröffentlicht (tools/release_check.py).
-# Version 2.0 (Branch v2) wird noch nicht veröffentlicht.
+# Version 2.x wird hier nicht veröffentlicht.
 name: Release
 
 on:
