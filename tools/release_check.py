@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Sicherung vor jedem Release: Veröffentlicht wird nur Version 1.x aus dem Stand von main.
 
-Hintergrund: Version 2.0 (schreibender Zugriff auf CT) wird im Branch v2 entwickelt und darf
-noch nicht an Nutzer gehen. Ein normaler Release würde sie sonst als „neueste Version“
-anbieten, und die Desktop-App würde sie automatisch installieren.
+Hintergrund: Version 2.x (schreibender Zugriff auf CT) wird nicht in diesem Repo entwickelt und
+hier nie veröffentlicht. Ein Release mit 2.x würde sonst als „neueste Version“ angeboten, und die
+Desktop-App würde sie automatisch installieren.
 
 Prüft:
 - Die Versionsnummer hat die Form v1.<Zahl> (z. B. v1.1).
-- Der Stand, aus dem gebaut wird, ist in main enthalten (nicht nur in v2 oder einem anderen
+- Der Stand, aus dem gebaut wird, ist in main enthalten (nicht nur in einem anderen
   Branch).
 
 Aufruf: python3 tools/release_check.py v1.1 [<commit>]   (Commit-Prüfung nur mit Angabe)
@@ -25,7 +25,7 @@ def main(version, commit=None):
     if not version_ok(version):
         sys.exit(
             f"Release abgelehnt: {version!r}. Erlaubt sind nur Versionen 1.x (z. B. v1.1). "
-            "Version 2.0 wird noch nicht veröffentlicht."
+            "Version 2.x wird hier nicht veröffentlicht."
         )
     if commit:
         r = subprocess.run(["git", "merge-base", "--is-ancestor", commit, "origin/main"])
